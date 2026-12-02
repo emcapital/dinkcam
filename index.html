@@ -1,301 +1,1113 @@
-<!DOCTYPE html>
-<html lang="en" class="h-full">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CourtReplay — Sign in</title>
-  <meta name="theme-color" content="#0b1210" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"], display: ["Space Grotesk", "Inter", "sans-serif"] },
-          colors: {
-            ink: { 950: "#070d0b", 900: "#0b1210", 800: "#111b18", 700: "#182622" },
-            dink: { 400: "#d4ff3a", 500: "#c4f01f", 600: "#a8d10f" },
-          },
-          keyframes: {
-            ball: {
-              "0%":   { transform: "translate(0,0)" },
-              "25%":  { transform: "translate(150px,-70px)" },
-              "50%":  { transform: "translate(300px,0)" },
-              "75%":  { transform: "translate(150px,-70px)" },
-              "100%": { transform: "translate(0,0)" },
-            },
-            floaty: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-8px)" } },
-            rise: { "0%": { opacity: 0, transform: "translateY(14px)" }, "100%": { opacity: 1, transform: "translateY(0)" } },
-            blink: { "0%,100%": { opacity: 1 }, "50%": { opacity: 0.25 } },
-          },
-          animation: {
-            ball: "ball 2.4s ease-in-out infinite",
-            floaty: "floaty 4s ease-in-out infinite",
-            rise: "rise .6s ease-out both",
-            blink: "blink 1.4s ease-in-out infinite",
-          },
-        },
-      },
-    };
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    .grid-bg {
-      background-image:
-        linear-gradient(rgba(212,255,58,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(212,255,58,.06) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
-      -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DINKCAM | Pickleball Replay System</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --lime: #c7fa58;
+    --dark: #080b08;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: white;
+    height: 100dvh;
+    min-height: 500px;
+    overflow: hidden;
+}
+
+/* BACKGROUND */
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 70% 40%, #1b2815 0%, transparent 50%),
+        radial-gradient(ellipse at 15% 90%, #182013 0%, transparent 45%),
+        #080b08;
+    z-index: 0;
+}
+
+.glow {
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: var(--lime);
+    filter: blur(160px);
+    opacity: .10;
+    animation: glow 12s ease-in-out infinite alternate;
+}
+
+.glow.one {
+    top: -200px;
+    right: -100px;
+}
+
+.glow.two {
+    bottom: -250px;
+    left: -100px;
+    animation-delay: -6s;
+}
+
+@keyframes glow {
+    from { transform: translate(0,0) scale(1); opacity: .07; }
+    to { transform: translate(-100px,80px) scale(1.4); opacity: .14; }
+}
+
+/* GRID */
+.grid-bg {
+    position: absolute;
+    inset: 0;
+    opacity: .12;
+    background-image:
+        linear-gradient(#ffffff 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff 1px, transparent 1px);
+    background-size: 65px 65px;
+    mask-image: linear-gradient(to bottom, transparent, black, transparent);
+}
+
+/* LIGHT SWEEP */
+.light-sweep {
+    position: absolute;
+    top: -100%;
+    left: -50%;
+    width: 60%;
+    height: 300%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(199,250,88,.025),
+        transparent
+    );
+    transform: rotate(25deg);
+    animation: sweep 12s ease-in-out infinite;
+}
+
+@keyframes sweep {
+    0%, 100% { left: -70%; }
+    50% { left: 130%; }
+}
+
+/* PARTICLES */
+.particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--lime);
+    opacity: 0;
+    animation: particle 9s linear infinite;
+}
+
+@keyframes particle {
+    0% { transform: translateY(30px); opacity: 0; }
+    20% { opacity: .6; }
+    80% { opacity: .4; }
+    100% { transform: translateY(-200px); opacity: 0; }
+}
+
+/* MAIN LAYOUT */
+.screen {
+    position: relative;
+    z-index: 2;
+    height: 100dvh;
+    min-height: 500px;
+    max-width: 1500px;
+    margin: auto;
+    padding: 0 6%;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    height: 95px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeDown 1s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #101609;
+    box-shadow: 0 0 35px #c7fa5833;
+}
+
+.brand-name {
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    font-size: 23px;
+}
+
+.brand-name span {
+    color: var(--lime);
+}
+
+.brand-sub {
+    font-size: 8px;
+    letter-spacing: 2.4px;
+    color: #7f8877;
+    margin-top: 3px;
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #9aa494;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 12px var(--lime);
+    animation: blink 2s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .3; box-shadow: 0 0 0 transparent; }
+}
+
+/* LOGIN ACCESS BUTTON */
+.login-access-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 21px;
+    border: 1px solid var(--lime);
+    border-radius: 999px;
+    color: #101609;
+    background: var(--lime);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-decoration: none;
+    transition: .3s ease;
+    box-shadow: 0 0 25px #c7fa581c;
+}
+
+.login-access-btn:hover {
+    color: var(--lime);
+    background: transparent;
+    box-shadow: 0 0 30px #c7fa5830;
+    transform: translateY(-2px);
+}
+
+.login-access-btn span {
+    font-size: 16px;
+    transition: transform .3s ease;
+}
+
+.login-access-btn:hover span {
+    transform: translateX(4px);
+}
+
+/* MAIN CONTENT */
+.content {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 6%;
+    padding-bottom: 25px;
+}
+
+.left {
+    animation: enterLeft 1.2s cubic-bezier(.16,1,.3,1) .2s both;
+}
+
+@keyframes enterLeft {
+    from { opacity: 0; transform: translateX(-45px); filter: blur(8px); }
+    to { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #c7fa5830;
+    background: #c7fa580b;
+    color: var(--lime);
+    border-radius: 30px;
+    padding: 9px 14px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--lime);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+}
+
+.hero-title {
+    font-size: clamp(44px, 5.5vw, 76px);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -4px;
+}
+
+.hero-title .highlight {
+    color: var(--lime);
+    position: relative;
+}
+
+.hero-description {
+    color: #929a8c;
+    line-height: 1.9;
+    font-size: 13px;
+    max-width: 390px;
+    margin-top: 22px;
+}
+
+.feature-list {
+    display: flex;
+    gap: 28px;
+    margin-top: 36px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #b1b9ab;
+    font-size: 10px;
+}
+
+.feature-icon {
+    color: var(--lime);
+}
+
+/* COURT VISUAL */
+.visual {
+    position: relative;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: enterRight 1.2s cubic-bezier(.16,1,.3,1) .3s both;
+}
+
+@keyframes enterRight {
+    from { opacity: 0; transform: translateX(45px) scale(.94); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.court {
+    position: relative;
+    width: 100%;
+    max-width: 510px;
+    aspect-ratio: 1.22;
+    background: linear-gradient(135deg, #30492c, #1c2d1b);
+    border: 1px solid #c7fa5840;
+    border-radius: 20px;
+    transform: perspective(900px) rotateY(-7deg) rotateX(3deg);
+    box-shadow:
+        0 30px 100px #0009,
+        0 0 70px #c7fa580b;
+    overflow: hidden;
+    transition: transform .6s ease;
+}
+
+.court:hover {
+    transform: perspective(900px) rotateY(0deg) rotateX(0deg) scale(1.015);
+}
+
+.court-lines {
+    position: absolute;
+    inset: 9%;
+    border: 2px solid #ffffffa0;
+}
+
+.court-lines::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 2px solid #ffffffa0;
+}
+
+.court-lines::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 29%;
+    border-top: 2px solid #ffffffa0;
+    box-shadow: 0 125px 0 #ffffffa0;
+}
+
+.court-net {
+    position: absolute;
+    top: 50%;
+    left: 9%;
+    right: 9%;
+    height: 2px;
+    background: #ffffffc0;
+    box-shadow: 0 2px 8px #0005;
+}
+
+.court-net::before {
+    content: "NET";
+    position: absolute;
+    left: 50%;
+    top: -18px;
+    transform: translateX(-50%);
+    font-size: 7px;
+    letter-spacing: 2px;
+    color: #ffffff9a;
+}
+
+.court-ball {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 20px #c7fa58, 0 0 45px #c7fa5870;
+    left: 27%;
+    top: 70%;
+    animation: ballFlight 5s cubic-bezier(.45,0,.55,1) infinite;
+}
+
+@keyframes ballFlight {
+    0% { left: 27%; top: 70%; }
+    25% { left: 43%; top: 22%; }
+    50% { left: 73%; top: 35%; }
+    75% { left: 56%; top: 75%; }
+    100% { left: 27%; top: 70%; }
+}
+
+.ball-trail {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 1px dashed #c7fa5850;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    animation: rotate 12s linear infinite;
+}
+
+@keyframes rotate {
+    to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+/* CAMERA OVERLAY */
+.camera-label {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 8px 11px;
+    background: #0009;
+    backdrop-filter: blur(10px);
+    border-radius: 6px;
+    font-size: 8px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.record {
+    width: 6px;
+    height: 6px;
+    background: #ff4d4d;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+}
+
+.camera-bottom {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    font-size: 8px;
+    color: var(--lime);
+    letter-spacing: 1px;
+    background: #0009;
+    padding: 8px 11px;
+    border-radius: 5px;
+}
+
+/* CAMERA TARGET */
+.target {
+    position: absolute;
+    width: 55px;
+    height: 55px;
+    left: 68%;
+    top: 27%;
+    border: 1px solid var(--lime);
+    border-radius: 50%;
+    animation: target 3s ease-in-out infinite;
+}
+
+.target::before, .target::after {
+    content: "";
+    position: absolute;
+    background: var(--lime);
+}
+
+.target::before {
+    width: 8px;
+    height: 1px;
+    top: 50%;
+    left: -5px;
+}
+
+.target::after {
+    width: 1px;
+    height: 8px;
+    left: 50%;
+    top: -5px;
+}
+
+@keyframes target {
+    0%, 100% { transform: scale(.8); opacity: .4; }
+    50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* SCANNING */
+.scanline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c7fa58aa, transparent);
+    box-shadow: 0 0 15px #c7fa58;
+    animation: scan 6s linear infinite;
+}
+
+@keyframes scan {
+    from { top: 0; }
+    to { top: 100%; }
+}
+
+/* LOGIN PANEL */
+.login {
+    position: absolute;
+    z-index: 4;
+    width: 305px;
+    padding: 21px;
+    right: -25px;
+    bottom: -20px;
+    border-radius: 15px;
+    background: rgba(14,19,12,.93);
+    border: 1px solid #ffffff20;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px #0009;
+    animation: floatPanel 5s ease-in-out infinite;
+}
+
+@keyframes floatPanel {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.login-heading {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.login-sub {
+    color: #818b7c;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.login-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid #ffffff12;
+    font-size: 9px;
+    color: #9ca594;
+}
+
+.login-stat span:last-child {
+    color: var(--lime);
+}
+
+/* FOOTER */
+footer {
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #ffffff0d;
+    color: #626b5c;
+    font-size: 9px;
+    letter-spacing: .7px;
+    animation: fadeUp 1.5s both;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1000px) {
+    .content {
+        grid-template-columns: 1fr .8fr;
+        gap: 3%;
     }
-    input:-webkit-autofill {
-      -webkit-box-shadow: 0 0 0 40px #111b18 inset !important;
-      -webkit-text-fill-color: #fff !important;
+
+    .visual { transform: scale(.9); }
+    .hero-title { font-size: 55px; }
+    .login { right: -5px; }
+}
+
+@media(max-width: 760px) {
+    .login-access-btn {
+        padding: 10px 14px;
+        font-size: 9px;
+        gap: 7px;
     }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-  </style>
+
+    .system-status {
+        display: none;
+    }
+    .screen {
+        padding: 0 23px;
+    }
+
+    header { height: 75px; }
+
+    .system-status { font-size: 8px; }
+
+    .content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+    }
+
+    .left {
+        width: 100%;
+        max-width: 430px;
+        text-align: center;
+    }
+
+    .eyebrow { margin-bottom: 20px; }
+
+    .hero-title {
+        font-size: clamp(45px, 10vw, 65px);
+        letter-spacing: -3px;
+    }
+
+    .hero-description {
+        margin: 17px auto 0;
+        font-size: 12px;
+    }
+
+    .feature-list {
+        justify-content: center;
+        gap: 17px;
+        margin-top: 25px;
+    }
+
+    .feature { font-size: 9px; }
+
+    .visual { display: none; }
+
+    footer {
+        height: 50px;
+        font-size: 8px;
+    }
+}
+
+@media(max-width: 380px) {
+    .screen { padding: 0 17px; }
+    .brand-name { font-size: 20px; }
+    .brand-logo { width: 37px; height: 37px; }
+    .hero-title { font-size: 43px; }
+    .feature-list { gap: 11px; }
+    .feature { font-size: 8px; }
+}
+
+@media(max-height: 650px) {
+    header { height: 65px; }
+    footer { height: 40px; }
+    .hero-title { font-size: clamp(38px, 5vw, 60px); }
+    .hero-description { margin-top: 12px; }
+    .feature-list { margin-top: 20px; }
+    .visual { transform: scale(.8); }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* TWO-SECOND LOADING OVERLAY (USED BEFORE LOGIN NAVIGATION) */
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    place-items: center;
+    padding: 24px;
+    background: rgba(8, 11, 8, .97);
+    opacity: 0;
+    pointer-events: none;
+}
+.loading-screen.is-active {
+    display: grid;
+    pointer-events: all;
+    animation: loadingScreenFade 2s ease-in-out forwards;
+}
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    opacity: 0;
+}
+.loading-screen.is-active .loading-content {
+    animation: loadingContentFade 2s ease-in-out forwards;
+}
+.loading-logo {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #c7fa5860;
+    border-radius: 17px;
+    background: #c7fa5810;
+    box-shadow: 0 0 35px #c7fa5825;
+}
+.loading-logo span {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #c7fa5830;
+    border-top-color: var(--lime);
+    border-radius: 50%;
+    animation: loadingSpin .75s linear infinite;
+}
+.loading-brand { color: #fff; font-size: 27px; font-weight: 900; letter-spacing: -1.5px; }
+.loading-brand span { color: var(--lime); }
+.loading-caption { color: #a0a997; font-size: 9px; letter-spacing: 2px; text-align: center; }
+.loading-track { width: 170px; height: 3px; margin-top: 8px; overflow: hidden; background: #ffffff18; border-radius: 10px; }
+.loading-track span { display: block; width: 100%; height: 100%; background: var(--lime); transform: scaleX(0); transform-origin: left; }
+.loading-screen.is-active .loading-track span { animation: loadingProgress 1.65s ease-in-out forwards; }
+@keyframes loadingSpin { to { transform: rotate(360deg); } }
+@keyframes loadingProgress { to { transform: scaleX(1); } }
+@keyframes loadingScreenFade { 0% { opacity: 0; } 15% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes loadingContentFade { 0% { opacity: 0; transform: translateY(9px); } 15% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* RESPONSIVE LAYOUT OVERRIDES */
+html { min-height:100%; }
+body { min-height:100svh; height:auto; overflow-x:hidden; overflow-y:auto; }
+.screen { width:100%; min-height:100svh; height:auto; }
+.content { flex:1 0 auto; min-height:520px; }
+.left, .visual { min-width:0; }
+.hero-title { overflow-wrap:anywhere; }
+.hero-description { width:100%; }
+.visual { min-width:0; }
+.court { width:min(100%,510px); }
+.login { max-width:calc(100vw - 36px); }
+
+@media (max-width:1000px) {
+    .screen { padding-left:5%; padding-right:5%; }
+    .content { gap:3%; }
+    .hero-title { font-size:clamp(42px,5.2vw,58px); letter-spacing:-2.5px; }
+    .visual { transform:none; }
+    .login { right:-8px; }
+}
+@media (max-width:760px) {
+    .screen { min-height:100svh; padding:0 22px; }
+    header { min-height:76px; height:auto; gap:14px; }
+    .brand { gap:9px; }
+    .brand-name { font-size:21px; }
+    .brand-sub { font-size:7px; letter-spacing:1.7px; }
+    .content { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:38px; padding:36px 0 44px; min-height:0; }
+    .left { width:100%; max-width:560px; margin:0 auto; text-align:center; }
+    .eyebrow { max-width:100%; justify-content:center; font-size:8px; letter-spacing:1.5px; margin-bottom:19px; }
+    .hero-title { font-size:clamp(40px,9vw,62px); line-height:1.05; letter-spacing:-2.5px; }
+    .hero-description { max-width:480px; margin:17px auto 0; font-size:12px; line-height:1.8; }
+    .feature-list { flex-wrap:wrap; justify-content:center; gap:14px 20px; margin-top:24px; }
+    .feature { font-size:9px; }
+    .visual { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:auto; min-height:0; gap:0; margin:0 auto; }
+    .court { width:min(100%,510px); aspect-ratio:1.22; transform:none; }
+    .court:hover { transform:none; }
+    .login { position:relative; right:auto; bottom:auto; width:min(88%,340px); max-width:100%; margin:-24px 0 0 auto; padding:17px; }
+    footer { min-height:54px; height:auto; padding:14px 0; gap:8px 18px; flex-wrap:wrap; font-size:8px; }
+}
+@media (max-width:480px) {
+    .screen { padding-left:17px; padding-right:17px; }
+    header { min-height:70px; }
+    .brand-logo { width:36px; height:36px; border-radius:10px; }
+    .brand-logo svg { width:21px; height:21px; }
+    .brand-name { font-size:19px; }
+    .brand-sub { font-size:6px; letter-spacing:1.3px; }
+    .login-access-btn { padding:10px 12px; font-size:8px; gap:6px; }
+    .hero-title { font-size:clamp(37px,10vw,48px); letter-spacing:-2px; }
+    .eyebrow { padding:8px 10px; font-size:7px; letter-spacing:1px; }
+    .feature-list { gap:12px; }
+    .feature { font-size:8px; gap:6px; }
+    .feature-icon { width:14px; height:14px; }
+    .camera-label { top:10px; left:10px; padding:6px 8px; font-size:6px; }
+    .camera-bottom { bottom:10px; right:10px; padding:6px 8px; font-size:6px; }
+    .court-lines { border-width:1px; }
+    .court-lines::before, .court-lines::after { border-width:1px; }
+    .court-net { height:1px; }
+    .court-ball { width:12px; height:12px; }
+    .target { width:40px; height:40px; }
+    .login { width:92%; }
+    footer { justify-content:center; text-align:center; }
+}
+@media (max-width:350px) {
+    .screen { padding-left:13px; padding-right:13px; }
+    .brand-sub { letter-spacing:.8px; }
+    .login-access-btn { padding:9px 10px; }
+    .hero-title { font-size:35px; }
+    .feature-list { gap:10px; }
+}
+/* TABLET OPTIMIZATION: Samsung Galaxy Tab and iPad */
+@media (min-width:761px) and (max-width:1100px) {
+    .screen {
+        max-width: 1100px;
+        min-height: 100svh;
+        padding-left: clamp(30px, 5vw, 64px);
+        padding-right: clamp(30px, 5vw, 64px);
+    }
+    header { height: clamp(82px, 10vh, 104px); }
+    .brand-logo { width: 45px; height: 45px; }
+    .brand-name { font-size: clamp(22px, 2.5vw, 27px); }
+    .content {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr);
+        gap: clamp(22px, 4vw, 48px);
+        min-height: 0;
+        padding: clamp(22px, 4vh, 42px) 0;
+        align-items: center;
+    }
+    .left { min-width: 0; }
+    .hero-title { font-size: clamp(46px, 5.2vw, 64px); line-height: 1.06; }
+    .hero-description { max-width: 500px; font-size: clamp(12px, 1.25vw, 15px); line-height: 1.85; }
+    .feature-list { flex-wrap: wrap; gap: 14px 20px; }
+    .visual { min-width: 0; transform: scale(.94); transform-origin: center; }
+    .court { width: min(100%, 470px); }
+    .login { right: -4px; max-width: 270px; }
+    footer { min-height: 56px; height: auto; }
+}
+
+/* TABLET LANDSCAPE / SHORT VIEWPORTS */
+@media (min-width:761px) and (max-width:1100px) and (orientation:landscape) {
+    .screen { min-height: 100svh; }
+    header { height: 72px; }
+    .content { padding: 12px 0 18px; }
+    .hero-title { font-size: clamp(42px, 4.6vw, 56px); }
+    .hero-description { margin-top: 13px; }
+    .feature-list { margin-top: 18px; }
+    .visual { transform: scale(.82); }
+    footer { min-height: 42px; }
+}
+
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait) {
+    .content { grid-template-columns: 1fr; gap: 22px; padding: 24px 0; }
+    .left { text-align: center; max-width: 650px; margin: 0 auto; }
+    .eyebrow, .feature-list { justify-content: center; }
+    .hero-description { margin-left: auto; margin-right: auto; }
+    .visual { width: min(100%, 580px); margin: 0 auto; transform: scale(.88); }
+    .login { right: 0; }
+}
+
+@media (max-height:650px) and (min-width:761px) {
+    .screen { min-height: 650px; }
+    .content { min-height: 520px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .loading-screen.is-active, .loading-screen.is-active .loading-content,
+    .loading-screen.is-active .loading-logo span,
+    .loading-screen.is-active .loading-track span {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+</style>
 </head>
 
-<body class="h-full bg-ink-900 font-sans text-slate-200 antialiased">
-  <div class="relative flex min-h-full flex-col lg:flex-row">
+<body>
 
-    <!-- ============ HERO / BRAND PANEL ============ -->
-    <section class="relative flex flex-1 flex-col justify-between overflow-hidden bg-ink-950 px-6 py-8 sm:px-10 lg:max-w-[55%] lg:px-14 lg:py-12">
-      <div class="grid-bg pointer-events-none absolute inset-0"></div>
-      <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-dink-400/10 blur-3xl"></div>
+<!-- Loading overlay shown for 2 seconds before opening the login page -->
+<div class="loading-screen" id="loadingScreen" aria-label="Loading DINKCAM" role="status" aria-live="polite">
+    <div class="loading-content">
+        <div class="loading-logo"><span></span></div>
+        <div class="loading-brand">DINK<span>CAM</span></div>
+        <div class="loading-caption">PREPARING YOUR COURT EXPERIENCE</div>
+        <div class="loading-track"><span></span></div>
+    </div>
+</div>
 
-      <!-- logo -->
-      <header class="relative z-10 flex items-center gap-3">
-        <div class="grid h-10 w-10 place-items-center rounded-xl bg-dink-400 text-ink-950">
-          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        </div>
-        <span class="font-display text-xl font-semibold tracking-tight text-white">Court<span class="text-dink-400">Replay</span></span>
-      </header>
 
-      <!-- headline -->
-      <div class="relative z-10 mt-8 lg:mt-0">
-        <span class="inline-flex items-center gap-2 rounded-full border border-dink-400/30 bg-dink-400/10 px-3 py-1 text-xs font-medium text-dink-400">
-          <span class="h-1.5 w-1.5 animate-blink rounded-full bg-dink-400"></span> Instant court replays
-        </span>
-        <h1 class="mt-4 font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
-          Every dink. Every smash.<br class="hidden sm:block" />
-          <span class="text-dink-400">Replay it.</span>
-        </h1>
-        <p class="mt-4 max-w-md text-sm text-slate-400 sm:text-base">
-          Sign in to watch your matches, review line calls, and share your best rallies straight from the court.
-        </p>
-      </div>
+<div class="background">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+    <div class="grid-bg"></div>
+    <div class="light-sweep"></div>
+    <div id="particles"></div>
+</div>
 
-      <!-- court illustration (hidden on small phones to keep the form first) -->
-      <div class="relative z-10 mt-8 hidden sm:block lg:mt-0">
-        <div class="relative mx-auto w-full max-w-xl animate-floaty">
-          <svg viewBox="0 0 400 220" class="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,.5)]">
-            <defs>
-              <linearGradient id="courtG" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#1c3a33"/><stop offset="1" stop-color="#12261f"/>
-              </linearGradient>
-            </defs>
-            <polygon points="60,40 340,40 390,200 10,200" fill="url(#courtG)" stroke="#d4ff3a" stroke-opacity=".7" stroke-width="2"/>
-            <!-- kitchen lines -->
-            <line x1="44" y1="95" x2="356" y2="95" stroke="#d4ff3a" stroke-opacity=".5" stroke-width="1.5"/>
-            <line x1="28" y1="150" x2="372" y2="150" stroke="#d4ff3a" stroke-opacity=".5" stroke-width="1.5"/>
-            <line x1="200" y1="40" x2="200" y2="95" stroke="#d4ff3a" stroke-opacity=".4" stroke-width="1.5"/>
-            <line x1="200" y1="150" x2="200" y2="200" stroke="#d4ff3a" stroke-opacity=".4" stroke-width="1.5"/>
-            <!-- net -->
-            <line x1="36" y1="122" x2="364" y2="122" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-dasharray="3 3"/>
-          </svg>
-          <!-- ball -->
-          <div class="absolute left-[14%] top-[58%]">
-            <div class="h-4 w-4 animate-ball rounded-full bg-dink-400 shadow-[0_0_18px_4px_rgba(212,255,58,.55)]"></div>
-          </div>
-          <!-- replay chip -->
-          <div class="absolute -right-2 top-2 flex items-center gap-2 rounded-lg border border-white/10 bg-ink-800/90 px-3 py-2 text-xs backdrop-blur">
-            <span class="h-2 w-2 animate-blink rounded-full bg-red-500"></span>
-            <span class="font-medium text-white">REPLAY</span>
-            <span class="text-slate-400">Court 2 · 0:14</span>
-          </div>
-        </div>
-      </div>
+<div class="screen">
 
-      <footer class="relative z-10 mt-8 hidden text-xs text-slate-500 lg:block">© <span id="year"></span> CourtReplay. All rights reserved.</footer>
-    </section>
-
-    <!-- ============ FORM PANEL ============ -->
-    <main class="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
-      <div class="w-full max-w-md animate-rise">
-
-        <div class="mb-8">
-          <h2 id="formTitle" class="font-display text-2xl font-bold text-white sm:text-3xl">Welcome back</h2>
-          <p id="formSub" class="mt-2 text-sm text-slate-400">Sign in to access your court replays.</p>
-        </div>
-
-        <!-- Google -->
-        <button id="googleBtn" type="button"
-          class="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm font-medium text-white transition hover:border-white/25 hover:bg-ink-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-dink-400">
-          <svg class="h-5 w-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-          Continue with Google
-        </button>
-
-        <div class="my-6 flex items-center gap-4 text-xs text-slate-500">
-          <span class="h-px flex-1 bg-white/10"></span>or with email<span class="h-px flex-1 bg-white/10"></span>
-        </div>
-
-        <!-- Form -->
-        <form id="authForm" class="space-y-4" novalidate>
-          <div id="nameField" class="hidden">
-            <label for="name" class="mb-1.5 block text-sm font-medium text-slate-300">Full name</label>
-            <input id="name" type="text" autocomplete="name" placeholder="Juan Dela Cruz"
-              class="w-full rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
-          </div>
-
-          <div>
-            <label for="email" class="mb-1.5 block text-sm font-medium text-slate-300">Email</label>
-            <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required
-              class="w-full rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
-          </div>
-
-          <div>
-            <div class="mb-1.5 flex items-center justify-between">
-              <label for="password" class="text-sm font-medium text-slate-300">Password</label>
-              <button id="forgotBtn" type="button" class="text-xs font-medium text-dink-400 hover:underline focus:outline-none focus-visible:underline">Forgot password?</button>
+    <!-- HEADER -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo">
+                <svg width="25" height="25" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="16" rx="3"/>
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 8V4M12 20v-4M8 12H3m18 0h-5"/>
+                </svg>
             </div>
-            <div class="relative">
-              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required
-                class="w-full rounded-xl border border-white/10 bg-ink-800 py-3 pl-4 pr-12 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
-              <button id="togglePw" type="button" aria-label="Show password"
-                class="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-white focus:outline-none focus-visible:text-white">
-                <svg id="eyeOn" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                <svg id="eyeOff" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>
-              </button>
+            <div>
+                <div class="brand-name">DINK<span>CAM</span></div>
+                <div class="brand-sub">PICKLEBALL REPLAY SYSTEM</div>
             </div>
-          </div>
+        </div>
 
-          <label id="rememberRow" class="flex cursor-pointer items-center gap-2.5 text-sm text-slate-400">
-            <input id="remember" type="checkbox" checked class="h-4 w-4 rounded border-white/20 bg-ink-800 accent-dink-400" />
-            Keep me signed in
-          </label>
+        <div class="flex items-center gap-5">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                SYSTEM ONLINE
+            </div>
 
-          <p id="formError" role="alert" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300"></p>
-          <p id="formInfo" role="status" class="hidden rounded-lg border border-dink-400/30 bg-dink-400/10 px-3 py-2 text-sm text-dink-400"></p>
+            <a href="./components/auth/login.html"
+               class="login-access-btn"
+               id="loginAccessButton"
+               aria-label="Continue to login">
+                LOGIN
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </header>
 
-          <button id="submitBtn" type="submit"
-            class="flex w-full items-center justify-center gap-2 rounded-xl bg-dink-400 px-4 py-3 text-sm font-semibold text-ink-950 transition hover:bg-dink-500 active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-dink-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-60">
-            <svg id="spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-            <span id="submitLabel">Sign in</span>
-          </button>
-        </form>
+    <!-- MAIN -->
+    <main class="content">
 
-        <p class="mt-6 text-center text-sm text-slate-400">
-          <span id="switchText">New to CourtReplay?</span>
-          <button id="switchBtn" type="button" class="ml-1 font-semibold text-dink-400 hover:underline focus:outline-none focus-visible:underline">Create an account</button>
-        </p>
+        <!-- LEFT CONTENT -->
+        <section class="left">
 
-        <p class="mt-10 text-center text-xs text-slate-600 lg:hidden">© <span id="yearM"></span> CourtReplay</p>
-      </div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                NEXT LEVEL COURT EXPERIENCE
+            </div>
+
+            <h1 class="hero-title">
+                Every point.<br>
+                Every angle.<br>
+                <span class="highlight">Your game.</span>
+            </h1>
+
+            <p class="hero-description">
+                Your game deserves another look. Access your pickleball
+                match recordings, replay every rally, and experience
+                every moment like never before.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature">
+                    <svg class="feature-icon" width="16" height="16"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="m5 3 14 9-14 9V3Z"/>
+                    </svg>
+                    Instant Replay
+                </div>
+
+                <div class="feature">
+                    <svg class="feature-icon" width="16" height="16"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18M7 14l4-4 4 4 6-7"/>
+                    </svg>
+                    Match Review
+                </div>
+
+                <div class="feature">
+                    <svg class="feature-icon" width="16" height="16"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v18m-9-9h18"/>
+                    </svg>
+                    Play Better
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT VISUAL -->
+        <section class="visual">
+
+            <div class="court">
+
+                <div class="court-lines"></div>
+                <div class="court-net"></div>
+
+                <div class="court-ball"></div>
+                <div class="ball-trail"></div>
+                <div class="target"></div>
+                <div class="scanline"></div>
+
+                <div class="camera-label">
+                    <span class="record"></span>
+                    CAMERA 01 · LIVE FEED
+                </div>
+
+                <div class="camera-bottom">
+                    AI TRACKING · ACTIVE
+                </div>
+
+            </div>
+
+            <!-- Floating match card -->
+            <div class="login">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="login-heading">MATCH INTELLIGENCE</p>
+                        <p class="login-sub">Your court. Your highlights.</p>
+                    </div>
+
+                    <div class="w-8 h-8 rounded-lg bg-[#c7fa58]/10 flex items-center justify-center text-[#c7fa58]">
+                        <svg width="17" height="17" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m10 9 5 3-5 3z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="login-stat">
+                    <span>REPLAY TECHNOLOGY</span>
+                    <span>READY</span>
+                </div>
+            </div>
+
+        </section>
+
     </main>
-  </div>
 
-  <script type="module">
-    import {
-      loginWithEmail, registerWithEmail, loginWithGoogle,
-      resetPassword, watchAuth, friendlyError, isConfigured,
-    } from "./firebase.js";
+    <!-- FOOTER -->
+    <footer>
+        <span>© <span id="year"></span> DINKCAM</span>
+        <span>BUILT FOR THE LOVE OF THE GAME.</span>
+    </footer>
 
-    // Where to send users after a successful sign-in
-    const DASHBOARD_URL = "dashboard.html";
+</div>
 
-    const $ = (id) => document.getElementById(id);
-    const els = {
-      form: $("authForm"), name: $("name"), nameField: $("nameField"),
-      email: $("email"), password: $("password"), remember: $("remember"),
-      rememberRow: $("rememberRow"), forgot: $("forgotBtn"),
-      title: $("formTitle"), sub: $("formSub"),
-      submit: $("submitBtn"), label: $("submitLabel"), spinner: $("spinner"),
-      switchText: $("switchText"), switchBtn: $("switchBtn"),
-      err: $("formError"), info: $("formInfo"), google: $("googleBtn"),
-    };
+<script>
+// YEAR
+document.getElementById('year').textContent =
+    new Date().getFullYear();
 
-    $("year").textContent = $("yearM").textContent = new Date().getFullYear();
+// PARTICLES
+const particleContainer = document.getElementById('particles');
 
-    let mode = "login"; // "login" | "register"
+for (let i = 0; i < 35; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    p.style.animationDuration = (5 + Math.random() * 10) + 's';
+    particleContainer.appendChild(p);
+}
 
-    const showError = (msg) => { els.info.classList.add("hidden"); els.err.textContent = msg; els.err.classList.remove("hidden"); };
-    const showInfo = (msg) => { els.err.classList.add("hidden"); els.info.textContent = msg; els.info.classList.remove("hidden"); };
-    const clearMsgs = () => { els.err.classList.add("hidden"); els.info.classList.add("hidden"); };
-    const setLoading = (on) => {
-      els.submit.disabled = on; els.google.disabled = on;
-      els.spinner.classList.toggle("hidden", !on);
-    };
-    const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// OPTIONAL SUBTLE MOUSE PARALLAX ON DESKTOP
+if (window.matchMedia('(pointer: fine) and (min-width: 761px)').matches) {
+    const court = document.querySelector('.court');
 
-    function setMode(next) {
-      mode = next; clearMsgs();
-      const reg = mode === "register";
-      els.nameField.classList.toggle("hidden", !reg);
-      els.forgot.classList.toggle("hidden", reg);
-      els.rememberRow.classList.toggle("hidden", reg);
-      els.title.textContent = reg ? "Create your account" : "Welcome back";
-      els.sub.textContent = reg ? "Join to start saving and sharing your replays." : "Sign in to access your court replays.";
-      els.label.textContent = reg ? "Create account" : "Sign in";
-      els.switchText.textContent = reg ? "Already have an account?" : "New to CourtReplay?";
-      els.switchBtn.textContent = reg ? "Sign in" : "Create an account";
-      els.password.autocomplete = reg ? "new-password" : "current-password";
+    if (court) {
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - .5);
+            const y = (e.clientY / window.innerHeight - .5);
+
+            court.style.transform =
+                `perspective(900px) rotateY(${-7 + x * 5}deg) rotateX(${3 - y * 4}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            court.style.transform =
+                'perspective(900px) rotateY(-7deg) rotateX(3deg)';
+        });
     }
-    els.switchBtn.addEventListener("click", () => setMode(mode === "login" ? "register" : "login"));
+}
 
-    // Show / hide password
-    $("togglePw").addEventListener("click", () => {
-      const show = els.password.type === "password";
-      els.password.type = show ? "text" : "password";
-      $("eyeOn").classList.toggle("hidden", show);
-      $("eyeOff").classList.toggle("hidden", !show);
-      $("togglePw").setAttribute("aria-label", show ? "Hide password" : "Show password");
+// Show the 2-second fade-in / fade-out loading screen before opening login.
+const loginButton = document.getElementById('loginAccessButton');
+const loadingScreen = document.getElementById('loadingScreen');
+
+if (loginButton && loadingScreen) {
+    let isNavigatingToLogin = false;
+
+    loginButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (isNavigatingToLogin) return;
+        isNavigatingToLogin = true;
+
+        const loginUrl = loginButton.href;
+        loadingScreen.classList.remove('is-active');
+        // Restart the CSS animation reliably on repeated visits to this page.
+        void loadingScreen.offsetWidth;
+        loadingScreen.classList.add('is-active');
+        loginButton.setAttribute('aria-busy', 'true');
+
+        window.setTimeout(() => {
+            window.location.href = loginUrl;
+        }, 2000);
     });
+}
+</script>
 
-    // Submit
-    els.form.addEventListener("submit", async (e) => {
-      e.preventDefault(); clearMsgs();
-      const email = els.email.value.trim(), password = els.password.value;
-
-      if (!isEmail(email)) return showError("Please enter a valid email address.");
-      if (password.length < 6) return showError("Password must be at least 6 characters.");
-      if (mode === "register" && !els.name.value.trim()) return showError("Please enter your name.");
-      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
-
-      setLoading(true);
-      try {
-        if (mode === "login") await loginWithEmail(email, password, els.remember.checked);
-        else await registerWithEmail(els.name.value.trim(), email, password);
-        window.location.href = DASHBOARD_URL;
-      } catch (err) {
-        showError(friendlyError(err));
-        setLoading(false);
-      }
-    });
-
-    // Google
-    els.google.addEventListener("click", async () => {
-      clearMsgs();
-      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
-      setLoading(true);
-      try { await loginWithGoogle(); window.location.href = DASHBOARD_URL; }
-      catch (err) { showError(friendlyError(err)); setLoading(false); }
-    });
-
-    // Forgot password
-    els.forgot.addEventListener("click", async () => {
-      clearMsgs();
-      const email = els.email.value.trim();
-      if (!isEmail(email)) return showError("Enter your email above first, then tap “Forgot password?”.");
-      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
-      try { await resetPassword(email); showInfo("Password reset link sent. Check your inbox."); }
-      catch (err) { showError(friendlyError(err)); }
-    });
-
-    // Already signed in? Skip the login page.
-    if (isConfigured) watchAuth((user) => { if (user) window.location.replace(DASHBOARD_URL); });
-  </script>
 </body>
 </html>
