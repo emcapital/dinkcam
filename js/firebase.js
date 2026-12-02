@@ -1,11 +1,8 @@
+// Firebase setup for DinkCam (loaded straight from Google's CDN, no bundler needed)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
 
-// Import Firebase SDKs
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-// Your Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCxT2j5-HureLSTWa1pwLHw0vnnklX0ezk",
   authDomain: "dinkcam.firebaseapp.com",
@@ -14,24 +11,11 @@ const firebaseConfig = {
   storageBucket: "dinkcam.firebasestorage.app",
   messagingSenderId: "550738137204",
   appId: "1:550738137204:web:e4c1c6a036e0b8cb6fc121",
-  measurementId: "G-0MLCGQZWF5"
+  measurementId: "G-0MLCGQZWF5",
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-
-// Initialize Firebase Authentication
+export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Initialize Realtime Database
-export const database = getDatabase(app);
-
-// Initialize Analytics (optional)
-export const analyticsPromise = isSupported()
-  .then((supported) => {
-    return supported ? getAnalytics(app) : null;
-  })
-  .catch(() => null);
-
-// Export Firebase app
-export { app };
+// Analytics only works on http(s) pages, so skip it quietly anywhere else
+isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});

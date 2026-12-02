@@ -1,90 +1,34 @@
-
 import { auth } from "./firebase.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-import {
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const LOGIN_URL = "index.html";
+const btn = document.getElementById("logoutBtn");
+let loggingOut = false;
 
-// ========================================
-// FIREBASE AUTHENTICATION PROTECTION
-// ========================================
-
+// Only signed-in people can see this page
 onAuthStateChanged(auth, (user) => {
-    if (!user) {
-        window.location.replace("./auth/login.html");
-    }
+  if (user) {
+    document.body.classList.remove("checking");
+  } else if (!loggingOut) {
+    window.location.replace(LOGIN_URL);
+  }
 });
 
-// ========================================
-// RECORDING BUTTON
-// ========================================
-
-const recordButton = document.getElementById("record-btn");
-const recordIcon = document.getElementById("record-icon");
-const recordHint = document.getElementById("record-hint");
-
-let isRecording = false;
-
-recordButton.addEventListener("click", () => {
-
-    isRecording = !isRecording;
-
-    if (isRecording) {
-
-        // Activate recording appearance
-        recordButton.classList.add("recording");
-
-        recordButton.setAttribute(
-            "aria-label",
-            "Stop recording"
-        );
-
-        recordButton.setAttribute(
-            "aria-pressed",
-            "true"
-        );
-
-        // Change circle into stop icon
-        recordIcon.innerHTML = `
-            <rect
-                x="6"
-                y="6"
-                width="12"
-                height="12"
-                rx="2"
-            ></rect>
-        `;
-
-        // Hide arrow while recording
-        recordHint.classList.add("hidden");
-
-    } else {
-
-        // Restore normal appearance
-        recordButton.classList.remove("recording");
-
-        recordButton.setAttribute(
-            "aria-label",
-            "Start recording"
-        );
-
-        recordButton.setAttribute(
-            "aria-pressed",
-            "false"
-        );
-
-        // Restore circle icon
-        recordIcon.innerHTML = `
-            <circle
-                cx="12"
-                cy="12"
-                r="7"
-            ></circle>
-        `;
-
-        // Show arrow again
-        recordHint.classList.remove("hidden");
-
-    }
-
+btn.addEventListener("click", async () => {
+  loggingOut = true;
+  btn.disabled = true;
+  document.getElementById("logoutSpinner").classList.remove("hidden");
+  document.getElementById("logoutIcon").classList.add("hidden");
+  document.getElementById("logoutLabel").textContent = "Logging out…";
+  try {
+    await signOut(auth);
+    window.location.replace(LOGIN_URL);
+  } catch (err) {
+    console.error(err);
+    loggingOut = false;
+    btn.disabled = false;
+    document.getElementById("logoutSpinner").classList.add("hidden");
+    document.getElementById("logoutIcon").classList.remove("hidden");
+    document.getElementById("logoutLabel").textContent = "Try again";
+  }
 });

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <title>Dashboard | DinkCam</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#111111', paper: '#FAF8F3', ball: '#D4AF37' },
+      } },
+    };
+  </script>
+
+  <style>
+    body { background: radial-gradient(90% 70% at 85% 0%, #3A3A3A 0%, rgba(58,58,58,0) 60%), linear-gradient(160deg, #1A1A1A 0%, #000 100%); }
+    /* hidden until we know the person is signed in */
+    body.checking main,
+    body.checking #sidebar { visibility: hidden; }
+    .rise { opacity: 0; transform: translateY(16px); animation: rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--d, 0) * 90ms + 100ms); }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+    .logo-ball { animation: bounce 1.6s cubic-bezier(.3,0,.4,1) infinite; transform-origin: 50% 100%; }
+    @keyframes bounce { 0%,100% { transform: translateY(0) scale(1.08,.92); } 50% { transform: translateY(-10px) scale(1,1); } }
+
+    /* Sidebar tucked off-screen: only a thin edge with a handle peeks out */
+    :root { --peek: 26px; }
+    #sidebar {
+      transform: translateX(calc(-100% + var(--peek)));
+      transition: transform .4s cubic-bezier(.2,.8,.2,1);
+    }
+    #sidebar.open { transform: translateX(12px); }
+    #sidebarHandle .chev { transition: transform .3s ease; }
+    #sidebar.open #sidebarHandle .chev { transform: rotate(180deg); }
+    #sidebarBackdrop { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+    #sidebarBackdrop.open { opacity: 1; pointer-events: auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rise, .logo-ball { animation: none; opacity: 1; transform: none; }
+      #sidebar, #sidebarBackdrop, #sidebarHandle .chev { transition: none; }
+    }
+    /* center play button */
+    .play-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid rgba(212,175,55,.6); animation: ping-ring 2.2s cubic-bezier(0,0,.2,1) infinite; }
+    @keyframes ping-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+    dialog { margin: auto; }
+    dialog::backdrop { background: rgba(0,0,0,.65); backdrop-filter: blur(4px); }
+    dialog[open] { animation: pop .25s cubic-bezier(.2,.8,.2,1); }
+    @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .play-ring, dialog[open] { animation: none; } .play-ring { display: none; } }
+  </style>
+</head>
+
+<body class="checking min-h-dvh font-sans text-white antialiased">
+
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <symbol id="pickleball" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="23" fill="#D4AF37" stroke="#A8861F" stroke-width="1.5"/>
+        <g fill="#7A5F10" opacity=".75">
+          <circle cx="24" cy="9" r="2.6"/><circle cx="14" cy="14" r="2.6"/><circle cx="34" cy="14" r="2.6"/>
+          <circle cx="9" cy="24" r="2.6"/><circle cx="19" cy="24" r="2.6"/><circle cx="29" cy="24" r="2.6"/><circle cx="39" cy="24" r="2.6"/>
+          <circle cx="14" cy="34" r="2.6"/><circle cx="24" cy="39" r="2.6"/><circle cx="34" cy="34" r="2.6"/>
+          <circle cx="24" cy="17" r="2.6"/><circle cx="24" cy="31" r="2.6"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Background video (the gradient on <body> shows until it loads, or if it fails) -->
+  <div id="bgVideo" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true"></div>
+  <div class="pointer-events-none fixed inset-0 -z-10 bg-black/55" aria-hidden="true"></div>
+
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-black/50 backdrop-blur-[2px]" aria-hidden="true"></div>
+
+  <!-- Floating sidebar, tucked against the left edge. Only the handle peeks out until clicked. -->
+  <aside id="sidebar" aria-label="Account menu"
+    class="fixed bottom-3 left-0 top-3 z-40 w-72 max-w-[calc(100vw-2.5rem)] rounded-r-2xl border border-l-0 border-white/10 bg-ink/90 shadow-2xl backdrop-blur-xl">
+
+    <div id="sidebarInner" inert class="flex h-full flex-col p-5 pr-9">
+      <!-- Name on top -->
+      <div class="flex items-center gap-3">
+        <div id="userInitial" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ball text-lg font-extrabold text-ink" aria-hidden="true">P</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs uppercase tracking-wider text-white/50">Signed in as</p>
+          <p id="userName" class="truncate text-lg font-semibold leading-tight">Player</p>
+        </div>
+      </div>
+
+      <div class="my-5 h-px bg-white/10"></div>
+
+      <div class="flex-1"></div>
+
+      <!-- Logout at the bottom (same ids as before so js/dashboard.js keeps working) -->
+      <button id="logoutBtn" type="button"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ball px-6 py-3 text-base font-semibold text-ink shadow-[0_10px_24px_-10px_rgba(212,175,55,.7)] transition hover:-translate-y-px hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70">
+        <svg id="logoutSpinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"></path>
+        </svg>
+        <svg id="logoutIcon" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>
+        </svg>
+        <span id="logoutLabel">Log out</span>
+      </button>
+    </div>
+
+    <!-- The peeking edge: click to slide the sidebar out / tuck it back -->
+    <button id="sidebarHandle" type="button" aria-label="Open menu" aria-controls="sidebarInner" aria-expanded="false"
+      class="absolute inset-y-0 right-0 flex w-[26px] items-center justify-center rounded-r-2xl text-white/60 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+      <svg class="chev h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </aside>
+
+  <main class="flex min-h-dvh flex-col items-center justify-center gap-8 px-6">
+    <div class="rise flex items-center gap-3">
+      <svg class="logo-ball h-10 w-10 drop-shadow-[0_4px_10px_rgba(212,175,55,.35)]" aria-hidden="true"><use href="#pickleball" /></svg>
+      <span class="text-3xl font-extrabold tracking-tight">DinkCam</span>
+    </div>
+
+    <!-- Center play button -->
+    <div class="rise flex flex-col items-center gap-4" style="--d:2">
+      <button id="playBtn" type="button" aria-label="Watch sample court recording"
+        class="relative flex h-24 w-24 items-center justify-center rounded-full bg-ball text-ink shadow-[0_18px_40px_-12px_rgba(212,175,55,.8)] transition hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95 sm:h-28 sm:w-28">
+        <span class="play-ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" class="ml-1 h-10 w-10" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+      </button>
+      <p class="text-sm text-white/70">Watch a sample court recording</p>
+    </div>
+  </main>
+
+  <!-- Email modal -->
+  <dialog id="emailDialog" aria-labelledby="emailTitle"
+    class="w-[min(92vw,26rem)] rounded-2xl border border-white/10 bg-ink p-6 text-white shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-ball">Beta access</p>
+        <h2 id="emailTitle" class="mt-1 text-2xl font-extrabold tracking-tight">Join the DinkCam beta</h2>
+      </div>
+      <button id="emailClose" type="button" aria-label="Close"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="mt-2 text-sm text-white/70">Enter your email to start the beta and watch a sample recording of a pickleball court.</p>
+
+    <form id="emailForm" class="mt-5 space-y-3" novalidate>
+      <label for="emailInput" class="sr-only">Email address</label>
+      <input id="emailInput" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com"
+        class="min-h-12 w-full rounded-xl border border-white/15 bg-white/5 px-4 text-base text-white placeholder-white/40 focus:border-ball focus:outline-none focus:ring-4 focus:ring-ball/30" />
+      <p id="emailError" class="hidden text-sm text-red-400" role="alert"></p>
+      <button id="emailSubmit" type="submit"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ball px-6 py-3 text-base font-semibold text-ink transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40 disabled:cursor-not-allowed disabled:opacity-70">
+        <svg id="emailSpinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"></path>
+        </svg>
+        <span id="emailLabel">Start beta &amp; watch</span>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- Sample recording player -->
+  <dialog id="playerDialog" aria-labelledby="playerTitle"
+    class="w-[min(94vw,56rem)] rounded-2xl border border-white/10 bg-ink p-4 text-white shadow-2xl sm:p-5">
+    <div class="mb-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h2 id="playerTitle" class="text-lg font-extrabold tracking-tight">Sample court recording</h2>
+        <span class="rounded-full bg-ball/15 px-2.5 py-0.5 text-xs font-semibold text-ball">Beta</span>
+      </div>
+      <button id="playerClose" type="button" aria-label="Close player"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="playerStage" class="relative aspect-video w-full overflow-hidden rounded-xl bg-black"></div>
+    <p class="mt-3 text-sm text-white/60">You're in the DinkCam beta. We'll email you when new features are ready to try.</p>
+  </dialog>
+
+  <script>
+    // Sidebar starts tucked away; it only opens on click and tucks back on outside click / Esc / handle
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var inner = document.getElementById('sidebarInner');
+      var handle = document.getElementById('sidebarHandle');
+      var backdrop = document.getElementById('sidebarBackdrop');
+
+      function setOpen(open) {
+        sidebar.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+        handle.setAttribute('aria-expanded', String(open));
+        handle.setAttribute('aria-label', open ? 'Hide menu' : 'Open menu');
+        if (open) inner.removeAttribute('inert'); else inner.setAttribute('inert', '');
+      }
+
+      handle.addEventListener('click', function () { setOpen(!sidebar.classList.contains('open')); });
+      backdrop.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('open')) { setOpen(false); handle.focus(); }
+      });
+
+      // ---- YouTube background ----
+      // Paste any YouTube link (watch, youtu.be, shorts, embed) or a bare 11-character video ID.
+      var YOUTUBE_URL = '';
+
+      function youtubeId(input) {
+        var m = String(input || '').trim().match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+        if (m) return m[1];
+        return /^[A-Za-z0-9_-]{11}$/.test(String(input).trim()) ? String(input).trim() : '';
+      }
+
+      var bg = document.getElementById('bgVideo');
+      var vid = youtubeId(YOUTUBE_URL);
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (bg && vid && !reduceMotion) {
+        var frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + vid +
+          '?autoplay=1&mute=1&loop=1&playlist=' + vid +
+          '&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&fs=0';
+        frame.title = 'Background video';
+        frame.allow = 'autoplay; encrypted-media';
+        frame.tabIndex = -1;
+        frame.setAttribute('aria-hidden', 'true');
+        // Scale a 16:9 player so it always covers the screen (like object-fit: cover)
+        frame.style.cssText = 'position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%);' +
+          'width:max(100vw,177.78vh);height:max(100vh,56.25vw);';
+        bg.appendChild(frame);
+      }
+
+      // Keep the avatar initial in sync with whatever name gets written into #userName
+      var nameEl = document.getElementById('userName');
+      var initialEl = document.getElementById('userInitial');
+      function syncInitial() {
+        var t = (nameEl.textContent || '').trim();
+        initialEl.textContent = t ? t.charAt(0).toUpperCase() : 'P';
+      }
+      new MutationObserver(syncInitial).observe(nameEl, { childList: true, characterData: true, subtree: true });
+      syncInitial();
+    })();
+  </script>
+
+  <script>
+    // Play button -> email modal -> beta signup -> sample court recording
+    (function () {
+      // The sample recording: a YouTube link / ID, or a path to a video file (e.g. './videos/sample-court.mp4').
+      var SAMPLE_VIDEO = '';
+      // Where to POST { email } as JSON. Leave empty to only remember the email in this browser.
+      var BETA_ENDPOINT = '';
+      var STORE_KEY = 'dinkcam_beta_email';
+
+      var playBtn = document.getElementById('playBtn');
+      var emailDialog = document.getElementById('emailDialog');
+      var emailForm = document.getElementById('emailForm');
+      var emailInput = document.getElementById('emailInput');
+      var emailError = document.getElementById('emailError');
+      var emailSubmit = document.getElementById('emailSubmit');
+      var emailSpinner = document.getElementById('emailSpinner');
+      var emailLabel = document.getElementById('emailLabel');
+      var playerDialog = document.getElementById('playerDialog');
+      var playerStage = document.getElementById('playerStage');
+
+      function getStored() { try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; } }
+      function setStored(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) {} }
+
+      function youtubeId(input) {
+        var s = String(input || '').trim();
+        var m = s.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+        if (m) return m[1];
+        return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : '';
+      }
+
+      function openPlayer() {
+        playerStage.innerHTML = '';
+        var yt = youtubeId(SAMPLE_VIDEO);
+        if (yt) {
+          var f = document.createElement('iframe');
+          f.src = 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+          f.title = 'Sample court recording';
+          f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          f.allowFullscreen = true;
+          f.className = 'absolute inset-0 h-full w-full border-0';
+          playerStage.appendChild(f);
+        } else if (SAMPLE_VIDEO) {
+          var v = document.createElement('video');
+          v.src = SAMPLE_VIDEO;
+          v.controls = true; v.autoplay = true; v.playsInline = true;
+          v.className = 'absolute inset-0 h-full w-full object-contain';
+          playerStage.appendChild(v);
+        } else {
+          playerStage.innerHTML = '<div class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">' +
+            '<p class="text-lg font-semibold">Sample recording coming soon</p>' +
+            '<p class="text-sm text-white/60">Set SAMPLE_VIDEO in dashboard.html to show a pickleball court clip here.</p></div>';
+        }
+        if (!playerDialog.open) playerDialog.showModal();
+      }
+
+      function stopPlayer() { playerStage.innerHTML = ''; }
+
+      function showError(msg) {
+        emailError.textContent = msg;
+        emailError.classList.toggle('hidden', !msg);
+        emailInput.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+
+      function setLoading(on) {
+        emailSubmit.disabled = on;
+        emailSpinner.classList.toggle('hidden', !on);
+        emailLabel.textContent = on ? 'Starting beta…' : 'Start beta & watch';
+      }
+
+      // Click play: skip the modal if they already joined on this device
+      playBtn.addEventListener('click', function () {
+        if (getStored()) { openPlayer(); return; }
+        showError('');
+        emailDialog.showModal();
+        emailInput.focus();
+      });
+
+      emailForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var email = emailInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showError('Please enter a valid email address.'); emailInput.focus(); return; }
+        showError('');
+        setLoading(true);
+        try {
+          if (BETA_ENDPOINT) {
+            var res = await fetch(BETA_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email })
+            });
+            if (!res.ok) throw new Error('Request failed');
+          }
+          setStored(email);
+          emailDialog.close();
+          emailForm.reset();
+          openPlayer();
+        } catch (err) {
+          showError('Something went wrong. Please try again.');
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      // Close buttons, click on dark backdrop, Esc (native)
+      document.getElementById('emailClose').addEventListener('click', function () { emailDialog.close(); });
+      document.getElementById('playerClose').addEventListener('click', function () { playerDialog.close(); });
+      [emailDialog, playerDialog].forEach(function (d) {
+        d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      });
+      playerDialog.addEventListener('close', stopPlayer);
+    })();
+  </script>
+
+  <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
