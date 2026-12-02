@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourtReplay — Sign in</title>
+  <meta name="theme-color" content="#0b1210" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"], display: ["Space Grotesk", "Inter", "sans-serif"] },
+          colors: {
+            ink: { 950: "#070d0b", 900: "#0b1210", 800: "#111b18", 700: "#182622" },
+            dink: { 400: "#d4ff3a", 500: "#c4f01f", 600: "#a8d10f" },
+          },
+          keyframes: {
+            ball: {
+              "0%":   { transform: "translate(0,0)" },
+              "25%":  { transform: "translate(150px,-70px)" },
+              "50%":  { transform: "translate(300px,0)" },
+              "75%":  { transform: "translate(150px,-70px)" },
+              "100%": { transform: "translate(0,0)" },
+            },
+            floaty: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-8px)" } },
+            rise: { "0%": { opacity: 0, transform: "translateY(14px)" }, "100%": { opacity: 1, transform: "translateY(0)" } },
+            blink: { "0%,100%": { opacity: 1 }, "50%": { opacity: 0.25 } },
+          },
+          animation: {
+            ball: "ball 2.4s ease-in-out infinite",
+            floaty: "floaty 4s ease-in-out infinite",
+            rise: "rise .6s ease-out both",
+            blink: "blink 1.4s ease-in-out infinite",
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(212,255,58,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,255,58,.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+    }
+    input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 40px #111b18 inset !important;
+      -webkit-text-fill-color: #fff !important;
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+
+<body class="h-full bg-ink-900 font-sans text-slate-200 antialiased">
+  <div class="relative flex min-h-full flex-col lg:flex-row">
+
+    <!-- ============ HERO / BRAND PANEL ============ -->
+    <section class="relative flex flex-1 flex-col justify-between overflow-hidden bg-ink-950 px-6 py-8 sm:px-10 lg:max-w-[55%] lg:px-14 lg:py-12">
+      <div class="grid-bg pointer-events-none absolute inset-0"></div>
+      <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-dink-400/10 blur-3xl"></div>
+
+      <!-- logo -->
+      <header class="relative z-10 flex items-center gap-3">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-dink-400 text-ink-950">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <span class="font-display text-xl font-semibold tracking-tight text-white">Court<span class="text-dink-400">Replay</span></span>
+      </header>
+
+      <!-- headline -->
+      <div class="relative z-10 mt-8 lg:mt-0">
+        <span class="inline-flex items-center gap-2 rounded-full border border-dink-400/30 bg-dink-400/10 px-3 py-1 text-xs font-medium text-dink-400">
+          <span class="h-1.5 w-1.5 animate-blink rounded-full bg-dink-400"></span> Instant court replays
+        </span>
+        <h1 class="mt-4 font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+          Every dink. Every smash.<br class="hidden sm:block" />
+          <span class="text-dink-400">Replay it.</span>
+        </h1>
+        <p class="mt-4 max-w-md text-sm text-slate-400 sm:text-base">
+          Sign in to watch your matches, review line calls, and share your best rallies straight from the court.
+        </p>
+      </div>
+
+      <!-- court illustration (hidden on small phones to keep the form first) -->
+      <div class="relative z-10 mt-8 hidden sm:block lg:mt-0">
+        <div class="relative mx-auto w-full max-w-xl animate-floaty">
+          <svg viewBox="0 0 400 220" class="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,.5)]">
+            <defs>
+              <linearGradient id="courtG" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#1c3a33"/><stop offset="1" stop-color="#12261f"/>
+              </linearGradient>
+            </defs>
+            <polygon points="60,40 340,40 390,200 10,200" fill="url(#courtG)" stroke="#d4ff3a" stroke-opacity=".7" stroke-width="2"/>
+            <!-- kitchen lines -->
+            <line x1="44" y1="95" x2="356" y2="95" stroke="#d4ff3a" stroke-opacity=".5" stroke-width="1.5"/>
+            <line x1="28" y1="150" x2="372" y2="150" stroke="#d4ff3a" stroke-opacity=".5" stroke-width="1.5"/>
+            <line x1="200" y1="40" x2="200" y2="95" stroke="#d4ff3a" stroke-opacity=".4" stroke-width="1.5"/>
+            <line x1="200" y1="150" x2="200" y2="200" stroke="#d4ff3a" stroke-opacity=".4" stroke-width="1.5"/>
+            <!-- net -->
+            <line x1="36" y1="122" x2="364" y2="122" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-dasharray="3 3"/>
+          </svg>
+          <!-- ball -->
+          <div class="absolute left-[14%] top-[58%]">
+            <div class="h-4 w-4 animate-ball rounded-full bg-dink-400 shadow-[0_0_18px_4px_rgba(212,255,58,.55)]"></div>
+          </div>
+          <!-- replay chip -->
+          <div class="absolute -right-2 top-2 flex items-center gap-2 rounded-lg border border-white/10 bg-ink-800/90 px-3 py-2 text-xs backdrop-blur">
+            <span class="h-2 w-2 animate-blink rounded-full bg-red-500"></span>
+            <span class="font-medium text-white">REPLAY</span>
+            <span class="text-slate-400">Court 2 · 0:14</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-10 mt-8 hidden text-xs text-slate-500 lg:block">© <span id="year"></span> CourtReplay. All rights reserved.</footer>
+    </section>
+
+    <!-- ============ FORM PANEL ============ -->
+    <main class="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
+      <div class="w-full max-w-md animate-rise">
+
+        <div class="mb-8">
+          <h2 id="formTitle" class="font-display text-2xl font-bold text-white sm:text-3xl">Welcome back</h2>
+          <p id="formSub" class="mt-2 text-sm text-slate-400">Sign in to access your court replays.</p>
+        </div>
+
+        <!-- Google -->
+        <button id="googleBtn" type="button"
+          class="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm font-medium text-white transition hover:border-white/25 hover:bg-ink-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-dink-400">
+          <svg class="h-5 w-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+
+        <div class="my-6 flex items-center gap-4 text-xs text-slate-500">
+          <span class="h-px flex-1 bg-white/10"></span>or with email<span class="h-px flex-1 bg-white/10"></span>
+        </div>
+
+        <!-- Form -->
+        <form id="authForm" class="space-y-4" novalidate>
+          <div id="nameField" class="hidden">
+            <label for="name" class="mb-1.5 block text-sm font-medium text-slate-300">Full name</label>
+            <input id="name" type="text" autocomplete="name" placeholder="Juan Dela Cruz"
+              class="w-full rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
+          </div>
+
+          <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium text-slate-300">Email</label>
+            <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required
+              class="w-full rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="password" class="text-sm font-medium text-slate-300">Password</label>
+              <button id="forgotBtn" type="button" class="text-xs font-medium text-dink-400 hover:underline focus:outline-none focus-visible:underline">Forgot password?</button>
+            </div>
+            <div class="relative">
+              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required
+                class="w-full rounded-xl border border-white/10 bg-ink-800 py-3 pl-4 pr-12 text-sm text-white placeholder-slate-500 transition focus:border-dink-400 focus:outline-none focus:ring-2 focus:ring-dink-400/30" />
+              <button id="togglePw" type="button" aria-label="Show password"
+                class="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-white focus:outline-none focus-visible:text-white">
+                <svg id="eyeOn" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="eyeOff" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <label id="rememberRow" class="flex cursor-pointer items-center gap-2.5 text-sm text-slate-400">
+            <input id="remember" type="checkbox" checked class="h-4 w-4 rounded border-white/20 bg-ink-800 accent-dink-400" />
+            Keep me signed in
+          </label>
+
+          <p id="formError" role="alert" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300"></p>
+          <p id="formInfo" role="status" class="hidden rounded-lg border border-dink-400/30 bg-dink-400/10 px-3 py-2 text-sm text-dink-400"></p>
+
+          <button id="submitBtn" type="submit"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-dink-400 px-4 py-3 text-sm font-semibold text-ink-950 transition hover:bg-dink-500 active:scale-[.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-dink-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-60">
+            <svg id="spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <span id="submitLabel">Sign in</span>
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-400">
+          <span id="switchText">New to CourtReplay?</span>
+          <button id="switchBtn" type="button" class="ml-1 font-semibold text-dink-400 hover:underline focus:outline-none focus-visible:underline">Create an account</button>
+        </p>
+
+        <p class="mt-10 text-center text-xs text-slate-600 lg:hidden">© <span id="yearM"></span> CourtReplay</p>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      loginWithEmail, registerWithEmail, loginWithGoogle,
+      resetPassword, watchAuth, friendlyError, isConfigured,
+    } from "./firebase.js";
+
+    // Where to send users after a successful sign-in
+    const DASHBOARD_URL = "dashboard.html";
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      form: $("authForm"), name: $("name"), nameField: $("nameField"),
+      email: $("email"), password: $("password"), remember: $("remember"),
+      rememberRow: $("rememberRow"), forgot: $("forgotBtn"),
+      title: $("formTitle"), sub: $("formSub"),
+      submit: $("submitBtn"), label: $("submitLabel"), spinner: $("spinner"),
+      switchText: $("switchText"), switchBtn: $("switchBtn"),
+      err: $("formError"), info: $("formInfo"), google: $("googleBtn"),
+    };
+
+    $("year").textContent = $("yearM").textContent = new Date().getFullYear();
+
+    let mode = "login"; // "login" | "register"
+
+    const showError = (msg) => { els.info.classList.add("hidden"); els.err.textContent = msg; els.err.classList.remove("hidden"); };
+    const showInfo = (msg) => { els.err.classList.add("hidden"); els.info.textContent = msg; els.info.classList.remove("hidden"); };
+    const clearMsgs = () => { els.err.classList.add("hidden"); els.info.classList.add("hidden"); };
+    const setLoading = (on) => {
+      els.submit.disabled = on; els.google.disabled = on;
+      els.spinner.classList.toggle("hidden", !on);
+    };
+    const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+    function setMode(next) {
+      mode = next; clearMsgs();
+      const reg = mode === "register";
+      els.nameField.classList.toggle("hidden", !reg);
+      els.forgot.classList.toggle("hidden", reg);
+      els.rememberRow.classList.toggle("hidden", reg);
+      els.title.textContent = reg ? "Create your account" : "Welcome back";
+      els.sub.textContent = reg ? "Join to start saving and sharing your replays." : "Sign in to access your court replays.";
+      els.label.textContent = reg ? "Create account" : "Sign in";
+      els.switchText.textContent = reg ? "Already have an account?" : "New to CourtReplay?";
+      els.switchBtn.textContent = reg ? "Sign in" : "Create an account";
+      els.password.autocomplete = reg ? "new-password" : "current-password";
+    }
+    els.switchBtn.addEventListener("click", () => setMode(mode === "login" ? "register" : "login"));
+
+    // Show / hide password
+    $("togglePw").addEventListener("click", () => {
+      const show = els.password.type === "password";
+      els.password.type = show ? "text" : "password";
+      $("eyeOn").classList.toggle("hidden", show);
+      $("eyeOff").classList.toggle("hidden", !show);
+      $("togglePw").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+
+    // Submit
+    els.form.addEventListener("submit", async (e) => {
+      e.preventDefault(); clearMsgs();
+      const email = els.email.value.trim(), password = els.password.value;
+
+      if (!isEmail(email)) return showError("Please enter a valid email address.");
+      if (password.length < 6) return showError("Password must be at least 6 characters.");
+      if (mode === "register" && !els.name.value.trim()) return showError("Please enter your name.");
+      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
+
+      setLoading(true);
+      try {
+        if (mode === "login") await loginWithEmail(email, password, els.remember.checked);
+        else await registerWithEmail(els.name.value.trim(), email, password);
+        window.location.href = DASHBOARD_URL;
+      } catch (err) {
+        showError(friendlyError(err));
+        setLoading(false);
+      }
+    });
+
+    // Google
+    els.google.addEventListener("click", async () => {
+      clearMsgs();
+      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
+      setLoading(true);
+      try { await loginWithGoogle(); window.location.href = DASHBOARD_URL; }
+      catch (err) { showError(friendlyError(err)); setLoading(false); }
+    });
+
+    // Forgot password
+    els.forgot.addEventListener("click", async () => {
+      clearMsgs();
+      const email = els.email.value.trim();
+      if (!isEmail(email)) return showError("Enter your email above first, then tap “Forgot password?”.");
+      if (!isConfigured) return showError("Firebase isn't configured yet. Add your config in firebase.js.");
+      try { await resetPassword(email); showInfo("Password reset link sent. Check your inbox."); }
+      catch (err) { showError(friendlyError(err)); }
+    });
+
+    // Already signed in? Skip the login page.
+    if (isConfigured) watchAuth((user) => { if (user) window.location.replace(DASHBOARD_URL); });
+  </script>
+</body>
+</html>
