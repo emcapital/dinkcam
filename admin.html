@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <title>Admin | DinkCam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Oswald', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#111111', paper: '#FAF8F3', ball: '#D4AF37' },
+        // Smaller text across the whole page, including rows built by admin.js
+        fontSize: {
+          sm: ['0.75rem', '1.125rem'], base: ['0.875rem', '1.375rem'], lg: ['1rem', '1.5rem'],
+          '2xl': ['1.25rem', '1.75rem'], '3xl': ['1.5rem', '2rem'], '4xl': ['1.75rem', '2.125rem'],
+          '6xl': ['2.75rem', '1'], '7xl': ['3.25rem', '1'],
+        },
+      } },
+    };
+  </script>
+  <style>
+    body { font-weight: 400; letter-spacing: .01em; }
+    .court { background-image: linear-gradient(#D4AF371f 2px, transparent 2px), linear-gradient(90deg, #D4AF371f 2px, transparent 2px); background-size: 140px 140px; }
+    .card { background: #fff; border-radius: 1.5rem; box-shadow: 0 24px 60px -34px rgba(17,17,17,.35); outline: 1px solid rgba(17,17,17,.06); }
+
+    /* Sidebar */
+    #sidebar { background: radial-gradient(120% 50% at 90% 0%, #3a3a3a 0%, transparent 65%), linear-gradient(170deg, #1a1a1a, #000);
+      transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; animation: float-in .7s cubic-bezier(.2,.8,.2,1) backwards; }
+    @keyframes float-in { from { opacity: 0; translate: -40px 0; } }
+    .nav-link { color: rgba(255,255,255,.65); transition: color .3s, translate .25s; animation: float-in .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 80ms + 200ms); }
+    .nav-link:hover { color: #fff; translate: 4px 0; }
+    .nav-link[aria-current="page"] { color: #111; }
+    /* Oswald sits low in its line box, so nudge the label up to center it in the pill */
+    .nav-link span { line-height: 1; position: relative; top: -.07em; }
+    #indicator { transition: transform .45s cubic-bezier(.34,1.4,.5,1); }
+    .logo-ball { animation: bounce 1.6s ease-in-out infinite; }
+    @keyframes bounce { 50% { transform: translateY(-7px) rotate(180deg); } }
+
+    /* Views and entrances */
+    .view:not([hidden]) { animation: view-in .45s ease backwards; }
+    @keyframes view-in { from { opacity: 0; } }
+    .pop { animation: pop .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+    @keyframes pop { from { opacity: 0; transform: translateY(22px) scale(.97); } }
+    .lift { transition: translate .3s; }
+    .lift:hover { translate: 0 -5px; }
+    #list li, #recent li { animation: pop .45s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 55ms); transition: background-color .25s; }
+    #list li:hover, #recent li:hover { background: #FAF8F3; }
+
+    /* Hero stat: pickleball court lines */
+    .hero-stat { background: linear-gradient(160deg, #1d1d1d, #000); position: relative; overflow: hidden; }
+    .hero-stat::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#D4AF3733 2px, transparent 2px), linear-gradient(90deg, #D4AF3733 2px, transparent 2px); background-size: 64px 64px; background-position: right -16px bottom -16px; mask-image: radial-gradient(90% 90% at 100% 100%, #000, transparent 75%); -webkit-mask-image: radial-gradient(90% 90% at 100% 100%, #000, transparent 75%); }
+
+    /* Customer table rows */
+    /* Tablets and small laptops: two columns. Wide screens: full table */
+    @media (min-width: 768px) and (max-width: 1279px) {
+      #list .cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem 1.25rem; align-items: center; }
+      #list .cols > :last-child { grid-column: 1 / -1; }
+    }
+    @media (min-width: 1280px) {
+      .cols { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1.4fr) 7rem 6.5rem; column-gap: 1.25rem; align-items: center; }
+    }
+
+    /* Show long names, emails and addresses in full */
+    #list .truncate, #recent .truncate { white-space: normal; overflow-wrap: anywhere; }
+
+    #scrim { transition: opacity .35s, visibility .35s; }
+    body.menu-open #scrim { opacity: 1; visibility: visible; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(calc(-100% - 2rem)); visibility: hidden; }
+      body.menu-open #sidebar { transform: none; visibility: visible; }
+    }
+    /* Modals: animate in and out */
+    dialog { max-height: calc(100dvh - 2rem); opacity: 0; transform: translateY(24px) scale(.92);
+      transition: opacity .25s ease, transform .35s cubic-bezier(.34,1.4,.5,1), overlay .35s allow-discrete, display .35s allow-discrete; }
+    dialog[open] { opacity: 1; transform: none; }
+    dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); opacity: 0;
+      transition: opacity .35s ease, overlay .35s allow-discrete, display .35s allow-discrete; }
+    dialog[open]::backdrop { opacity: 1; }
+    @starting-style {
+      dialog[open] { opacity: 0; transform: translateY(24px) scale(.92); }
+      dialog[open]::backdrop { opacity: 0; }
+    }
+
+    /* Pop-ups: toast and form message */
+    #toast { transition-timing-function: cubic-bezier(.34,1.56,.64,1); }
+    #formMessage:not(.hidden) { animation: pop .4s cubic-bezier(.34,1.4,.5,1); }
+    input::placeholder { font-weight: 300; }
+    /* iPhones zoom in on fields with text under 16px */
+    @media (max-width: 767px) { input { font-size: 16px !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body class="court min-h-dvh bg-paper font-sans text-ink antialiased" style="visibility:hidden">
+
+  <div id="scrim" class="invisible fixed inset-0 z-30 bg-black/50 opacity-0 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- Floating sidebar -->
+  <aside id="sidebar" class="fixed bottom-4 left-4 top-4 z-40 flex w-64 flex-col overflow-y-auto rounded-[2rem] p-4 text-white shadow-[0_30px_60px_-20px_rgba(0,0,0,.55)] ring-1 ring-white/10">
+    <div class="flex items-center gap-3 px-2 py-3">
+      <span class="logo-ball grid h-9 w-9 place-items-center rounded-full bg-ball"><span class="h-2 w-2 rounded-full bg-ink/50 shadow-[9px_0_0_rgba(17,17,17,.5),-9px_0_0_rgba(17,17,17,.5),0_9px_0_rgba(17,17,17,.5),0_-9px_0_rgba(17,17,17,.5)]"></span></span>
+      <span class="text-2xl font-bold tracking-wide">DinkCam</span>
+    </div>
+    <nav class="relative mt-6 space-y-1" aria-label="Admin menu">
+      <span id="indicator" class="absolute inset-x-0 top-0 h-12 rounded-2xl bg-ball" aria-hidden="true"></span>
+      <a href="#overview" data-nav="overview" style="--i:0" class="nav-link relative z-10 flex h-12 items-center gap-3 rounded-2xl px-4 text-base font-medium"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Overview</span></a>
+      <a href="#customers" data-nav="customers" style="--i:1" class="nav-link relative z-10 flex h-12 items-center gap-3 rounded-2xl px-4 text-base font-medium"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.5a4 4 0 0 1 0 7M18 15a6 6 0 0 1 4 6"/></svg><span>Customers</span></a>
+      <a href="#create" data-nav="create" style="--i:2" class="nav-link relative z-10 flex h-12 items-center gap-3 rounded-2xl px-4 text-base font-medium"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><span>Create account</span></a>
+    </nav>
+    <div class="mt-auto pt-6">
+      <div class="rounded-2xl bg-white/10 p-3">
+        <p class="text-sm font-light text-white/50">Signed in as</p>
+        <p id="adminEmail" class="truncate text-base font-medium"></p>
+      </div>
+      <button id="signOutBtn" type="button" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/15 text-base font-medium transition hover:border-red-500 hover:bg-red-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+    </div>
+  </aside>
+
+  <div class="lg:pl-72">
+    <div class="mx-auto w-full max-w-6xl">
+      <header class="flex items-center gap-4 px-5 pt-5 sm:px-8 lg:pt-8">
+        <button id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink text-white lg:hidden"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+        <div class="min-w-0 flex-1">
+          <h1 id="pageTitle" class="truncate text-4xl font-semibold leading-none">Overview</h1>
+          <p id="pageSub" class="mt-1.5 truncate text-base font-light text-ink/60"></p>
+        </div>
+        <a href="#create" class="hidden h-12 shrink-0 items-center gap-2 rounded-2xl bg-ink px-5 text-base font-medium text-white transition hover:-translate-y-px hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50 sm:inline-flex"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New customer</a>
+      </header>
+
+      <main class="w-full px-5 py-6 sm:px-8">
+
+        <!-- Overview -->
+        <div class="view space-y-5" data-view="overview">
+          <div class="grid gap-5 lg:grid-cols-3">
+            <div class="pop lift hero-stat rounded-3xl p-7 text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style="--i:0">
+              <p class="relative text-base font-light text-white/65">Total customers</p>
+              <p id="statTotal" class="relative mt-3 text-7xl font-bold leading-none tabular-nums text-ball">0</p>
+              <p class="relative mt-5 text-base font-light text-white/55">Everyone with a DinkCam account</p>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2 lg:col-span-2">
+              <div class="pop lift card flex flex-col justify-between p-7" style="--i:1">
+                <p class="text-base font-light text-ink/60">New this month</p>
+                <p id="statMonth" class="mt-3 text-6xl font-semibold leading-none tabular-nums">0</p>
+                <span class="mt-5 block h-1 w-10 rounded-full bg-ball"></span>
+              </div>
+              <div class="pop lift card flex flex-col justify-between p-7" style="--i:2">
+                <p class="text-base font-light text-ink/60">With phone number</p>
+                <p id="statPhone" class="mt-3 text-6xl font-semibold leading-none tabular-nums">0</p>
+                <span class="mt-5 block h-1 w-10 rounded-full bg-ball"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid items-start gap-5 xl:grid-cols-3">
+            <section class="pop card overflow-hidden xl:col-span-2" style="--i:3">
+              <div class="flex items-center justify-between border-b border-ink/10 p-5">
+                <h2 class="text-2xl font-medium">Newest customers</h2>
+                <a href="#customers" class="text-base font-medium text-[#8A6D12] hover:underline">View all</a>
+              </div>
+              <p id="recentEmpty" class="px-5 py-10 text-center font-light text-ink/55">Loading customers…</p>
+              <ul id="recent" class="divide-y divide-ink/10"></ul>
+            </section>
+
+            <section class="pop card p-6" style="--i:4" aria-label="Quick actions">
+              <h2 class="text-2xl font-medium">Quick actions</h2>
+              <div class="mt-4 space-y-3">
+                <a href="#create" class="flex min-h-14 items-center gap-3 rounded-2xl bg-ball px-4 text-base font-medium transition hover:-translate-y-px focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>
+                  Create a customer account
+                </a>
+                <a href="#customers" class="flex min-h-14 items-center gap-3 rounded-2xl border border-ink/15 px-4 text-base font-medium transition hover:bg-paper focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  Find a customer
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Customers -->
+        <div class="view" data-view="customers" hidden>
+          <section class="pop card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 p-5">
+              <h2 class="text-2xl font-medium">All customers <span id="total" class="ml-1 rounded-full bg-ball/20 px-3 py-0.5 text-base font-medium">0</span></h2>
+              <input id="search" type="search" placeholder="Search name, email, number or address" aria-label="Search customers" class="min-h-12 w-full rounded-xl border border-ink/10 bg-paper/70 px-4 text-base outline-none focus:border-ball focus:ring-4 focus:ring-ball/25 sm:w-80" />
+            </div>
+            <div class="cols hidden border-b border-ink/10 bg-paper/60 px-5 py-3 text-base font-medium text-ink/55" aria-hidden="true">
+              <span>Customer</span><span>Contact</span><span>Address</span><span>Joined</span><span class="text-right">Actions</span>
+            </div>
+            <p id="listError" role="alert" class="m-5 hidden rounded-xl bg-red-50 px-4 py-3 text-base text-red-700"></p>
+            <p id="listStatus" class="px-5 py-12 text-center font-light text-ink/55">Loading customers…</p>
+            <ul id="list" class="divide-y divide-ink/10"></ul>
+          </section>
+        </div>
+
+        <!-- Create account -->
+        <div class="view" data-view="create" hidden>
+          <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <section class="pop card p-6 sm:p-8" aria-label="New customer account">
+              <form id="createForm" class="space-y-6" novalidate autocomplete="off">
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="firstName" class="mb-1.5 block text-base font-medium">First name</label>
+                    <input id="firstName" type="text" maxlength="50" required class="block min-h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base outline-none transition focus:border-ball focus:ring-4 focus:ring-ball/25" />
+                  </div>
+                  <div>
+                    <label for="lastName" class="mb-1.5 block text-base font-medium">Last name</label>
+                    <input id="lastName" type="text" maxlength="50" required class="block min-h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base outline-none transition focus:border-ball focus:ring-4 focus:ring-ball/25" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="address" class="mb-1.5 block text-base font-medium">Address</label>
+                    <input id="address" type="text" maxlength="200" required class="block min-h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base outline-none transition focus:border-ball focus:ring-4 focus:ring-ball/25" />
+                  </div>
+                  <div>
+                    <label for="phone" class="mb-1.5 block text-base font-medium">Contact number</label>
+                    <input id="phone" type="tel" maxlength="30" required class="block min-h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base outline-none transition focus:border-ball focus:ring-4 focus:ring-ball/25" />
+                  </div>
+                  <div>
+                    <label for="newEmail" class="mb-1.5 block text-base font-medium">Email</label>
+                    <input id="newEmail" type="email" autocapitalize="none" autocomplete="off" required class="block min-h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base outline-none transition focus:border-ball focus:ring-4 focus:ring-ball/25" />
+                  </div>
+                </div>
+                <div id="formMessage" role="status" class="hidden"></div>
+                <button id="createBtn" type="submit" class="min-h-12 w-full rounded-xl bg-ink px-8 text-base font-medium text-white transition hover:-translate-y-px hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50 disabled:opacity-70 sm:w-auto">Create account</button>
+              </form>
+            </section>
+
+            <aside class="pop hero-stat rounded-3xl p-6 text-white" style="--i:2" aria-label="Sign-in details">
+              <h2 class="relative text-2xl font-medium">Sign-in details</h2>
+              <p class="relative mt-3 text-base font-light text-white/65">Every new account starts with this password. Share it with the customer so they can sign in.</p>
+              <p class="relative mt-5 rounded-2xl bg-white/10 px-4 py-3 text-3xl font-semibold tabular-nums text-ball">123456</p>
+              <p class="relative mt-4 text-base font-light text-white/55">The customer signs in with the email you enter here.</p>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="logoutDialog" aria-labelledby="logoutTitle" class="w-[min(22rem,calc(100%-2.5rem))] rounded-3xl p-7 text-center text-ink">
+    <h2 id="logoutTitle" class="text-2xl font-medium">Log out?</h2>
+    <p class="mt-2 text-base font-light text-ink/65">You’ll need to sign in again to manage customers.</p>
+    <form method="dialog" class="mt-6 grid grid-cols-2 gap-3">
+      <button value="cancel" class="min-h-12 rounded-xl border border-ink/15 text-base font-medium hover:bg-paper">Cancel</button>
+      <button id="confirmLogout" value="logout" class="min-h-12 rounded-xl bg-ink text-base font-medium text-white hover:bg-black">Log out</button>
+    </form>
+  </dialog>
+
+  <dialog id="actionDialog" aria-labelledby="actionTitle" class="w-[min(24rem,calc(100%-2.5rem))] rounded-3xl p-7 text-center text-ink">
+    <h2 id="actionTitle" class="text-2xl font-medium"></h2>
+    <p id="actionBody" class="mt-2 break-words text-base font-light text-ink/65"></p>
+    <form method="dialog" class="mt-6 grid grid-cols-2 gap-3">
+      <button value="cancel" class="min-h-12 rounded-xl border border-ink/15 text-base font-medium hover:bg-paper">Cancel</button>
+      <button id="actionConfirm" value="confirm" class="min-h-12 rounded-xl bg-ink px-2 text-base font-medium text-white hover:bg-black"></button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 z-50 w-[min(26rem,calc(100%-2.5rem))] -translate-x-1/2 translate-y-3 rounded-2xl bg-ink px-5 py-3.5 text-center text-base text-white opacity-0 shadow-xl transition duration-300"></div>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>

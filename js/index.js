@@ -8,7 +8,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 // Where to send people after a successful sign in
-const REDIRECT_URL = "dashboard.html";
+const ADMIN_UID = "LeYDlvnFctNyCvNcIk1natyBMh93";
+const ADMIN_URL = "admin.html";
+const USER_URL = "dashboard.html";
+const redirectFor = (user) => (user.uid === ADMIN_UID ? ADMIN_URL : USER_URL);
 // Who people should contact when their account is disabled (change this!)
 const SUPPORT_EMAIL = "support@dinkcam.com";
 
@@ -186,10 +189,10 @@ form.addEventListener("submit", async (e) => {
       auth,
       $("remember").checked ? browserLocalPersistence : browserSessionPersistence
     );
-    await signInWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+    const { user } = await signInWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
     submitLabel.textContent = "Signed in!";
     await showSuccessScreen();
-    window.location.href = REDIRECT_URL;
+    window.location.href = redirectFor(user);
   } catch (err) {
     console.error(err);
     if (err.code === "auth/user-disabled") openDisabledModal();
@@ -201,5 +204,5 @@ form.addEventListener("submit", async (e) => {
 
 // If they're already signed in, skip the form
 onAuthStateChanged(auth, (user) => {
-  if (user && !submitBtn.disabled) window.location.href = REDIRECT_URL;
+  if (user && !submitBtn.disabled) window.location.href = redirectFor(user);
 });

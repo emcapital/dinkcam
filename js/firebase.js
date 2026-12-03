@@ -1,6 +1,7 @@
 // Firebase setup for DinkCam (loaded straight from Google's CDN, no bundler needed)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
 
 const firebaseConfig = {
@@ -16,6 +17,7 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getDatabase(app);
 
 // Analytics only works on http(s) pages, so skip it quietly anywhere else
 isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
