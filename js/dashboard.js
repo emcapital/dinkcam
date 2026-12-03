@@ -1,4 +1,5 @@
 import { auth } from "./firebase.js";
+import { blockIfDisabled } from "./account-guard.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 const LOGIN_URL = "index.html";
@@ -6,8 +7,10 @@ const btn = document.getElementById("logoutBtn");
 let loggingOut = false;
 
 // Only signed-in people can see this page
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (user) {
+    // Disabled customers are signed out and sent back to the login page
+    if (await blockIfDisabled(user)) return window.location.replace(LOGIN_URL);
     document.body.classList.remove("checking");
   } else if (!loggingOut) {
     window.location.replace(LOGIN_URL);

@@ -1,4 +1,5 @@
 import { auth } from "./firebase.js";
+import { blockIfDisabled, wasJustDisabled } from "./account-guard.js";
 import {
   signInWithEmailAndPassword,
   setPersistence,
@@ -190,6 +191,13 @@ form.addEventListener("submit", async (e) => {
       $("remember").checked ? browserLocalPersistence : browserSessionPersistence
     );
     const { user } = await signInWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+    // Backup check: the database flag, in case the login itself wasn't disabled
+    if (user.uid !== ADMIN_UID && (await blockIfDisabled(user))) {
+      wasJustDisabled(); // already handled here, clear the flag
+      openDisabledModal();
+      setLoading(false);
+      return;
+    }
     submitLabel.textContent = "Signed in!";
     await showSuccessScreen();
     window.location.href = redirectFor(user);
@@ -201,6 +209,9 @@ form.addEventListener("submit", async (e) => {
     passwordEl.select();
   }
 });
+
+// Sent back here by dashboard.js because the account is disabled
+if (wasJustDisabled()) openDisabledModal();
 
 // If they're already signed in, skip the form
 onAuthStateChanged(auth, (user) => {

@@ -200,7 +200,12 @@ async function setLoginDisabled(uid, disabled) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
     body: JSON.stringify({ uid, disabled }),
   });
-  if (!res.ok) throw new Error(`set-disabled failed with status ${res.status}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
 }
 
 async function toggleDisabled(c) {
@@ -219,19 +224,24 @@ async function toggleDisabled(c) {
     showToast(disabling ? `${c.name || c.email} is disabled.` : `${c.name || c.email} is enabled.`);
   } catch (err) {
     console.error(err);
-    showToast(err.code === "PERMISSION_DENIED" ? "The database refused the change. Check your Realtime Database rules." : "Couldn’t update the account. Please try again.", false);
+    let msg = "Couldn’t update the account. Please try again.";
+    if (err.code === "PERMISSION_DENIED") msg = "The database refused the change. Check your Realtime Database rules.";
+    else if (err.status === 404 || err.status === 405) msg = "The /api/set-disabled endpoint isn’t running here (Live Server can’t run it). Open your Vercel URL or use `vercel dev`.";
+    else if (err.status === 403) msg = "Not allowed: sign in as the admin account.";
+    else if (err.status) msg = `Server error: ${err.message}`;
+    showToast(msg, false);
   }
 }
 
 const ICONS = {
   key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
   ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
-  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
 };
 
 // Icon-only on tablet and desktop, icon and label on phones
-function actionButton(label, icon, danger, onClick) {
-  const b = el("button", "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-ink/15 px-3 text-base font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50 md:w-10 md:px-0 " + (danger ? "hover:border-red-300 hover:bg-red-50 hover:text-red-700" : "hover:bg-paper"));
+function actionButton(label, icon, danger, onClick, good = false) {
+  const b = el("button", "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-ink/15 px-3 text-base font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-ball/50 md:w-10 md:px-0 " + (danger ? "hover:border-red-300 hover:bg-red-50 hover:text-red-700" : good ? "text-green-700 hover:border-green-300 hover:bg-green-50" : "hover:bg-paper"));
   b.type = "button";
   b.title = label;
   b.setAttribute("aria-label", label);
@@ -284,7 +294,7 @@ function customerRow(c, index, wide) {
   actions.append(
     actionButton("Reset password", "key", false, () => resetPassword(c)),
     c.disabled
-      ? actionButton("Enable account", "check", false, () => toggleDisabled(c))
+      ? actionButton("Enable account", "unlock", false, () => toggleDisabled(c), true)
       : actionButton("Disable account", "ban", true, () => toggleDisabled(c))
   );
 

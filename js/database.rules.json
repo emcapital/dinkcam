@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "customers": {
+      ".read": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",
+      ".write": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",
+      "$uid": {
+        ".read": "auth.uid === $uid && !data.child('disabled').exists()",
+        "disabled": { ".read": "auth.uid === $uid" }
+      }
+    }
+  }
+}
