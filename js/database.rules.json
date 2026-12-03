@@ -1,5 +1,19 @@
 {
   "rules": {
+    "accounting": {
+      ".read": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",
+      ".write": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",
+      "transactions": {
+        "$id": {
+          ".validate": "newData.hasChildren(['type', 'amount', 'date', 'category']) && (newData.child('type').val() === 'in' || newData.child('type').val() === 'out') && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('date').isString()"
+        }
+      },
+      "subscriptions": {
+        "$id": {
+          ".validate": "newData.hasChildren(['type', 'name', 'amount', 'cycle', 'nextDue']) && (newData.child('type').val() === 'in' || newData.child('type').val() === 'out') && newData.child('amount').isNumber() && newData.child('amount').val() > 0"
+        }
+      }
+    },
     "customers": {
       ".read": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",
       ".write": "auth.uid === 'LeYDlvnFctNyCvNcIk1natyBMh93'",

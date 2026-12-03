@@ -11,6 +11,7 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { ref, set, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { initAccounting } from "./accounting.js";
 
 const ADMIN_UID = "LeYDlvnFctNyCvNcIk1natyBMh93";
 // Every new customer account starts with this password
@@ -23,17 +24,23 @@ const creatorAuth = getAuth(initializeApp(app.options, "account-creator"));
 
 let customers = [];
 let stopListening = null;
+let accounting = null;
 
 // ---------- Admin gate ----------
 onAuthStateChanged(auth, (user) => {
   if (!user || user.uid !== ADMIN_UID) {
     if (stopListening) stopListening();
+    if (accounting) accounting.stop();
     window.location.replace(user ? "dashboard.html" : "index.html");
     return;
   }
   $("adminEmail").textContent = user.email;
   document.body.style.visibility = "visible";
   if (!stopListening) listenForCustomers();
+  if (!accounting) {
+    accounting = initAccounting({ db, showToast, confirmAction });
+    accounting.setCustomers(customers);
+  }
 });
 
 // ---------- Log out (with confirmation) ----------
@@ -47,13 +54,14 @@ $("logoutDialog").addEventListener("close", () => {
 });
 
 // ---------- Sidebar menu and page switching ----------
-const TITLES = { overview: "Overview", customers: "Customers", create: "Create account" };
+const TITLES = { overview: "Overview", customers: "Customers", accounting: "Accounting", create: "Create account" };
 
 function subtitle(key) {
   if (key === "overview") {
     return new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" });
   }
   if (key === "customers") return "Search and review every customer";
+  if (key === "accounting") return "Money in, money out, expenses and subscriptions";
   return "Add a new customer to DinkCam";
 }
 
@@ -124,6 +132,7 @@ function listenForCustomers() {
       $("total").textContent = customers.length;
       renderList();
       renderOverview();
+      if (accounting) accounting.setCustomers(customers);
     },
     (err) => {
       console.error(err);
