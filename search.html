@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>DinkCam | Your Video</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#0B0D0F] text-white flex items-center justify-center p-4">
+  <main class="w-full max-w-md rounded-3xl border border-[#2a3239] bg-[#14181c] overflow-hidden text-center">
+    <div class="h-1 bg-[#C6FF00]"></div>
+    <div class="p-7">
+      <h1 class="text-3xl font-extrabold tracking-[0.2em] text-[#C6FF00]">DINKCAM</h1>
+      <p class="mt-1 text-[11px] tracking-[0.35em] text-gray-400">PICKLEBALL RECORDS</p>
+
+      <div class="mx-auto mt-8 flex h-20 w-20 items-center justify-center rounded-full bg-[#C6FF00] text-3xl text-black animate-pulse">&#11015;</div>
+
+      <h2 class="mt-6 text-2xl font-bold">Your game is ready</h2>
+      <p id="status" class="mt-2 text-sm text-gray-400">Save your video before the link expires.</p>
+
+      <div id="barWrap" class="mt-5 hidden h-2 rounded-full bg-[#232a30] overflow-hidden">
+        <div id="bar" class="h-full w-0 bg-[#C6FF00] transition-all"></div>
+      </div>
+
+      <button id="btn" class="mt-6 w-full rounded-full bg-[#C6FF00] py-4 font-extrabold tracking-wide text-black active:scale-95 transition disabled:opacity-50">
+        DOWNLOAD VIDEO
+      </button>
+
+      <a id="direct" class="mt-4 hidden text-sm text-gray-400 underline">Try direct download instead</a>
+
+      <p id="iosTip" class="mt-6 hidden rounded-xl bg-[#1a1f14] p-4 text-left text-sm leading-6 text-gray-300">
+        <strong class="text-[#C6FF00]">iPhone / iPad:</strong> open this page in Safari.
+        Tap <b>Get video</b>, wait, tap <b>Save to Photos</b>, then choose <b>Save Video</b>.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const btn = $('btn'), status = $('status'), direct = $('direct');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let link = '', name = 'dinkcam.mp4', file = null;
+
+    function stop(message) {
+      status.textContent = message;
+      btn.disabled = true;
+    }
+
+    try {
+      link = decodeURIComponent(location.hash.slice(1));
+      const u = new URL(link);
+      // Only accept recording links from Amazon storage
+      if (u.protocol !== 'https:' || !u.hostname.endsWith('.amazonaws.com') || !u.pathname.includes('/recordings/')) throw 0;
+      name = decodeURIComponent(u.pathname.split('/').pop());
+
+      // Check whether the link has already expired
+      const d = u.searchParams.get('X-Amz-Date');
+      const seconds = Number(u.searchParams.get('X-Amz-Expires'));
+      if (d && seconds) {
+        const made = Date.parse(d.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, '$1-$2-$3T$4:$5:$6Z'));
+        if (Date.now() > made + seconds * 1000) stop('This link has expired.');
+      }
+      direct.href = link;
+      if (isIOS) {
+        btn.textContent = 'GET VIDEO';
+        $('iosTip').classList.remove('hidden');
+      }
+    } catch (e) {
+      stop('Open this page using the button in your DinkCam email.');
+    }
+
+    async function getVideo() {
+      btn.disabled = true;
+      btn.textContent = 'PLEASE WAIT...';
+      $('barWrap').classList.remove('hidden');
+      try {
+        const res = await fetch(link);
+        if (!res.ok) throw new Error('expired');
+        const total = Number(res.headers.get('Content-Length'));
+        const reader = res.body.getReader();
+        const parts = [];
+        let got = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          got += value.length;
+          if (total) {
+            const percent = Math.round(got / total * 100);
+            $('bar').style.width = percent + '%';
+            status.textContent = 'Getting your video... ' + percent + '%';
+          }
+        }
+        file = new File(parts, name, { type: 'video/mp4' });
+        status.textContent = 'Ready! Tap the button, then choose Save Video.';
+        btn.textContent = 'SAVE TO PHOTOS';
+      } catch (e) {
+        status.textContent = 'Could not get the video. The link may have expired.';
+        btn.textContent = 'TRY AGAIN';
+        direct.classList.remove('hidden');
+      }
+      btn.disabled = false;
+    }
+
+    btn.addEventListener('click', async () => {
+      if (!isIOS || !navigator.canShare) {
+        location.href = link;
+        return;
+      }
+      if (!file) return getVideo();
+      // Sharing must happen right on a tap, which is why this is a second tap
+      try {
+        if (!navigator.canShare({ files: [file] })) throw new Error('unsupported');
+        await navigator.share({ files: [file] });
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          status.textContent = 'Saving is not supported here. Open this page in Safari.';
+          direct.classList.remove('hidden');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
