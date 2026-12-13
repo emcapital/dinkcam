@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DinkCam | Pickleball Records</title>
-<meta name="description" content="DinkCam records your pickleball games, adds your logo, and emails you the replay link. Request a quotation for your court.">
+<meta name="description" content="DinkCam records your pickleball games, adds your logo, and emails you the replay link. Message us for a quotation.">
 <meta name="theme-color" content="#0a0a0a">
 
 <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23C8F31D'/%3E%3Cg fill='%230a0a0a'%3E%3Ccircle cx='32' cy='22' r='2.6'/%3E%3Ccircle cx='23' cy='30' r='2.6'/%3E%3Ccircle cx='41' cy='30' r='2.6'/%3E%3Ccircle cx='32' cy='33' r='2.6'/%3E%3Ccircle cx='26' cy='41' r='2.6'/%3E%3Ccircle cx='38' cy='41' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="logo.png">
 
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,7 +63,7 @@ function logoFail(img) {
   .btn svg.ar { transition:transform .4s cubic-bezier(.22,.61,.36,1); }
   .btn:hover svg.ar { transform:translateX(4px); }
 
-  /* ---------- Rows / cards ---------- */
+  /* ---------- Feature rows ---------- */
   .row { position:relative; transition:background-color .4s ease, padding-left .4s cubic-bezier(.22,.61,.36,1); }
   .row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:#C8F31D; transform:scaleY(0); transform-origin:top; transition:transform .5s cubic-bezier(.22,.61,.36,1); }
   .row:hover { background:rgba(255,255,255,.025); padding-left:1.25rem; }
@@ -72,6 +71,7 @@ function logoFail(img) {
   .row .num { transition:color .4s ease; } .row:hover .num { color:#C8F31D; }
   .row .ico { transition:transform .5s cubic-bezier(.34,1.56,.64,1); } .row:hover .ico { transform:rotate(-8deg) scale(1.25); }
 
+  /* ---------- Who cards ---------- */
   .who { position:relative; overflow:hidden; transition:transform .5s cubic-bezier(.22,.61,.36,1), border-color .4s, background-color .4s; }
   .who::before { content:''; position:absolute; left:0; top:0; height:3px; width:100%; background:#C8F31D; transform:scaleX(0); transform-origin:left; transition:transform .6s cubic-bezier(.22,.61,.36,1); }
   .who:hover { transform:translateY(-8px); border-color:#3a3a3a; background:#161616; }
@@ -107,34 +107,50 @@ function logoFail(img) {
   .step { transition:opacity .5s, transform .5s; }
   .step .dot { transition:background-color .5s, color .5s, border-color .5s, transform .6s cubic-bezier(.34,1.56,.64,1), box-shadow .5s; }
   .step.active .dot { background:#C8F31D; color:#000; border-color:#C8F31D; transform:scale(1.15); box-shadow:0 0 0 8px rgba(200,243,29,.12); }
-  .step:not(.active) { opacity:.55; }
+  .step > :not(.dot) { transition:opacity .5s; }
+  .step:not(.active) > :not(.dot) { opacity:.55; }
+  .step.card.active { border-color:rgba(200,243,29,.4); }
 
-  /* ---------- Form ---------- */
-  .field { position:relative; }
-  .field input, .field select, .field textarea { width:100%; background:transparent; border:0; border-bottom:1px solid #333; padding:1.35rem 0 .55rem; color:#fff; outline:none; border-radius:0; transition:border-color .3s; font-size:16px; }
-  .field select { appearance:none; cursor:pointer; } .field select option { background:#121212; color:#fff; }
-  .field label { position:absolute; left:0; top:1.05rem; color:#777; pointer-events:none; transition:all .3s cubic-bezier(.22,.61,.36,1); transform-origin:left top; }
-  .field input:focus, .field select:focus, .field textarea:focus { border-color:#C8F31D; }
-  .field input:focus ~ label, .field input:not(:placeholder-shown) ~ label,
-  .field textarea:focus ~ label, .field textarea:not(:placeholder-shown) ~ label,
-  .field select:focus ~ label, .field select.has-value ~ label { top:.15rem; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:#C8F31D; }
-  .field .bar { position:absolute; left:0; bottom:0; height:2px; width:100%; background:#C8F31D; transform:scaleX(0); transform-origin:left; transition:transform .5s cubic-bezier(.22,.61,.36,1); }
-  .field input:focus ~ .bar, .field textarea:focus ~ .bar, .field select:focus ~ .bar { transform:scaleX(1); }
-  .chip { transition:all .35s cubic-bezier(.22,.61,.36,1); }
-  .chip[aria-pressed="true"] { background:#C8F31D; color:#000; border-color:#C8F31D; transform:translateY(-2px); }
-  .spinner { width:18px; height:18px; border:2px solid rgba(0,0,0,.25); border-top-color:#000; border-radius:50%; animation:spin .7s linear infinite; }
+  /* ---------- Cards & finishing touches ---------- */
+  .card { position:relative; overflow:hidden; border:1px solid #262626; border-radius:18px; background:linear-gradient(180deg,#151515,#0e0e0e); transition:border-color .4s, transform .5s cubic-bezier(.22,.61,.36,1), box-shadow .5s, opacity .5s; }
+  .card::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s; background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%), rgba(200,243,29,.13), transparent 70%); }
+  .card:hover { border-color:rgba(200,243,29,.35); box-shadow:0 30px 50px -30px rgba(0,0,0,.9); }
+  .card:hover::after { opacity:1; }
+  .tile { display:inline-grid; place-items:center; width:52px; height:52px; border-radius:14px; background:rgba(200,243,29,.1); border:1px solid rgba(200,243,29,.22); color:#C8F31D; transition:background-color .4s, color .4s, transform .5s cubic-bezier(.34,1.56,.64,1); }
+  .card:hover .tile, .who:hover .tile { background:#C8F31D; color:#0a0a0a; transform:rotate(-8deg); }
+  .who { border-radius:18px; }
+  .glow::before { content:''; position:absolute; left:50%; top:0; width:900px; height:520px; transform:translateX(-50%); pointer-events:none; background:radial-gradient(closest-side, rgba(200,243,29,.08), transparent); }
+  .spin-slow { animation:spin 40s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .check path { stroke-dasharray:30; stroke-dashoffset:30; animation:draw30 .6s .15s ease-out forwards; }
-  @keyframes draw30 { to { stroke-dashoffset:0; } }
-  @keyframes shake { 0%,100% { transform:translateX(0) } 20%,60% { transform:translateX(-6px) } 40%,80% { transform:translateX(6px) } }
-  .shake { animation:shake .45s; }
+  nav a.current { color:#C8F31D; background-size:100% 1px; }
 
   #progress { transform-origin:left; transform:scaleX(0); }
+
+  /* ---------- Back to top (pickleball) ---------- */
+  #toTop { position:fixed; right:calc(20px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); width:56px; height:56px; border-radius:50%; z-index:60; opacity:0; visibility:hidden; transform:translateY(20px) scale(.8); transition:opacity .35s, visibility .35s, transform .45s cubic-bezier(.34,1.56,.64,1); }
+  #toTop.show { opacity:1; visibility:visible; transform:none; }
+  #toTop.show:hover { transform:translateY(-6px); }
+  #toTop.show:active { transform:scale(.92); }
+  #toTop:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+  #toTop .pb { width:100%; height:100%; border-radius:50%; box-shadow:0 12px 26px -8px rgba(200,243,29,.45), 0 6px 14px rgba(0,0,0,.6); transition:transform .7s cubic-bezier(.22,.61,.36,1); }
+  #toTop:hover .pb { transform:rotate(180deg); }
+  #toTop .tag { position:absolute; inset:9px; border-radius:50%; background:#0a0a0a; color:#C8F31D; display:flex; flex-direction:column; align-items:center; justify-content:center; font:800 11px/1 'Barlow Condensed',sans-serif; letter-spacing:.08em; pointer-events:none; }
+  #toTop .tag svg { width:16px; height:16px; margin-bottom:1px; }
+
+  /* ---------- Where to play ---------- */
+  .court-card { box-shadow:0 50px 90px -45px rgba(0,0,0,.95); }
+  .court-hero { background:radial-gradient(circle at 50% 42%, #a5532f 0%, #8c3f24 55%, #5e2816 100%); }
+  .court-logo { -webkit-mask-image:radial-gradient(closest-side, #000 68%, transparent 100%); mask-image:radial-gradient(closest-side, #000 68%, transparent 100%); transition:transform .8s cubic-bezier(.22,.61,.36,1); }
+  .court-hero:hover .court-logo { transform:scale(1.07); }
+  .court-map iframe { filter:invert(.92) hue-rotate(180deg) saturate(.65) brightness(.95) contrast(.92); transition:filter .5s; }
+  .court-map:hover iframe { filter:none; }
+  .court-info { transition:background-color .35s; } .court-info:hover { background:#171717; }
+  .court-next { background-color:#C8F31D; background-image:linear-gradient(rgba(10,10,10,.09) 2px, transparent 2px), linear-gradient(90deg, rgba(10,10,10,.09) 2px, transparent 2px); background-size:56px 56px; }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior:auto; }
     .reveal, .intro, .w > span { opacity:1; transform:none; animation:none; transition:none; }
-    .ticker, .recdot, .bracket, .sweep::after { animation:none; }
+    .ticker, .recdot, .bracket, .sweep::after, .spin-slow { animation:none; }
     .draw * { animation:none; stroke-dashoffset:0; }
   }
 </style>
@@ -150,7 +166,7 @@ function logoFail(img) {
       <path d="M52 34l22 11-22 11z" fill="#f2f2f2"/>
       <path d="M100 32l16-9v44l-16-9z" fill="#e8e8e8"/>
     </symbol>
-    <symbol id="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#C8F31D"/><g fill="#0a0a0a"><circle cx="32" cy="14" r="3.4"/><circle cx="19" cy="22" r="3.4"/><circle cx="45" cy="22" r="3.4"/><circle cx="32" cy="31" r="3.4"/><circle cx="14" cy="37" r="3.4"/><circle cx="50" cy="37" r="3.4"/><circle cx="24" cy="43" r="3.4"/><circle cx="40" cy="43" r="3.4"/><circle cx="32" cy="53" r="3.4"/></g></symbol>
+    <symbol id="pball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#C8F31D"/><g fill="#0a0a0a"><circle cx="32" cy="14" r="3.4"/><circle cx="19" cy="22" r="3.4"/><circle cx="45" cy="22" r="3.4"/><circle cx="32" cy="31" r="3.4"/><circle cx="14" cy="37" r="3.4"/><circle cx="50" cy="37" r="3.4"/><circle cx="24" cy="43" r="3.4"/><circle cx="40" cy="43" r="3.4"/><circle cx="32" cy="53" r="3.4"/></g></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8h16M4 16h16"/></symbol>
     <symbol id="i-live" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m16 10 6-3v10l-6-3"/></symbol>
@@ -171,22 +187,23 @@ function logoFail(img) {
       <img src="logo.png" alt="DinkCam" class="w-10 h-10 rounded-md object-cover transition-transform duration-500 group-hover:rotate-[-6deg] group-hover:scale-105" data-fallback-class="w-10 h-8 block" onerror="logoFail(this)">
       <span class="font-display font-extrabold italic text-[26px] leading-none tracking-wide">DINK<span class="text-dink">CAM</span></span>
     </a>
-    <nav class="hidden md:flex items-center gap-9 text-[15px] text-white/70">
+    <nav class="hidden lg:flex items-center gap-9 text-[15px] text-white/70">
       <a class="link-u" href="#features">Features</a>
       <a class="link-u" href="#how">How it works</a>
       <a class="link-u" href="#app">The app</a>
       <a class="link-u" href="#who">Who it's for</a>
+      <a class="link-u" href="#courts">Courts</a>
       <a class="link-u" href="#faq">FAQ</a>
     </nav>
-    <a href="#quote" class="btn btn-lime magnetic hidden md:inline-flex items-center gap-2 bg-dink text-black text-sm font-semibold px-5 py-2.5 rounded-md">Get a quotation</a>
-    <button id="menuBtn" class="md:hidden w-10 h-10 grid place-items-center" aria-label="Menu"><svg class="w-6 h-6"><use href="#i-menu"/></svg></button>
+    <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="btn btn-lime magnetic hidden lg:inline-flex items-center gap-2 bg-dink text-black text-sm font-semibold px-5 py-2.5 rounded-md">Get a quotation</a>
+    <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center" aria-label="Menu"><svg class="w-6 h-6"><use href="#i-menu"/></svg></button>
   </div>
-  <div id="mobileMenu" class="md:hidden grid transition-[grid-template-rows] duration-500 ease-out bg-ink/95 backdrop-blur" style="grid-template-rows:0fr">
+  <div id="mobileMenu" class="lg:hidden grid transition-[grid-template-rows] duration-500 ease-out bg-ink/95 backdrop-blur" style="grid-template-rows:0fr">
     <div class="overflow-hidden">
       <div class="px-6 pb-6 pt-2 space-y-4 text-lg border-t border-line">
         <a class="block pt-3" href="#features">Features</a><a class="block" href="#how">How it works</a>
-        <a class="block" href="#app">The app</a><a class="block" href="#who">Who it's for</a><a class="block" href="#faq">FAQ</a>
-        <a class="block text-dink font-semibold" href="#quote">Get a quotation</a>
+        <a class="block" href="#app">The app</a><a class="block" href="#who">Who it's for</a><a class="block" href="#courts">Courts</a><a class="block" href="#faq">FAQ</a>
+        <a class="block text-dink font-semibold" href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener">Get a quotation</a>
       </div>
     </div>
   </div>
@@ -197,7 +214,7 @@ function logoFail(img) {
 <!-- HERO -->
 <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
   <!-- drawn court lines -->
-  <svg class="draw absolute inset-0 w-full h-full opacity-[.12] pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2">
+  <svg class="draw absolute inset-0 w-full h-full opacity-[.06] pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2">
     <rect pathLength="1" x="120" y="90" width="960" height="620"/>
     <line pathLength="1" x1="120" y1="400" x2="1080" y2="400"/>
     <line pathLength="1" x1="120" y1="250" x2="1080" y2="250"/>
@@ -210,12 +227,12 @@ function logoFail(img) {
   <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
     <div class="lg:col-span-5">
       <p class="intro flex items-center gap-3 text-dink text-sm font-semibold tracking-[.2em] uppercase" style="animation-delay:.1s"><span class="inline-block h-px w-10 bg-dink"></span>Pickleball camera replay</p>
-      <h1 id="heroTitle" data-split class="font-display font-extrabold uppercase text-[56px] sm:text-7xl lg:text-[88px] leading-[.92] mt-5">Every point.<br>On <span class="text-dink">replay.</span></h1>
+      <h1 id="heroTitle" data-split class="font-display font-extrabold uppercase text-[56px] sm:text-7xl lg:text-[80px] leading-[.92] mt-5">Every point.<br>On <span class="text-dink">replay.</span></h1>
       <p class="intro mt-7 text-lg text-white/65 leading-relaxed max-w-md" style="animation-delay:.9s">
         A camera on your court, an app in your pocket. Hit record, play your game, and get the video link in your email when you're done.
       </p>
       <div class="intro mt-9 flex flex-wrap items-center gap-4" style="animation-delay:1.05s">
-        <a href="#quote" class="btn btn-lime magnetic inline-flex items-center gap-2 bg-dink text-black font-semibold px-7 py-3.5 rounded-md">
+        <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="btn btn-lime magnetic inline-flex items-center gap-2 bg-dink text-black font-semibold px-7 py-3.5 rounded-md">
           Request a quotation <svg class="ar w-4 h-4"><use href="#i-arrow"/></svg>
         </a>
         <a href="#how" class="btn magnetic inline-flex items-center gap-2 border border-line px-6 py-3.5 rounded-md text-white/80 hover:border-white/50 hover:text-white">See how it works</a>
@@ -298,7 +315,7 @@ function logoFail(img) {
 </section>
 
 <!-- FEATURES -->
-<section id="features" class="relative py-24 md:py-32 overflow-hidden">
+<section id="features" class="relative py-24 md:py-32 overflow-clip">
   <div class="outline-text absolute -left-6 top-10 font-display font-extrabold italic text-[20rem] leading-none hidden lg:block" data-parallax="0.07">REC</div>
   <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12">
     <div class="lg:col-span-4">
@@ -319,13 +336,13 @@ function logoFail(img) {
     <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4 max-w-xl">Serve. Record. Replay.</h2>
 
     <div class="relative mt-16 grid md:grid-cols-4 gap-10 md:gap-8" id="steps">
-      <div class="hidden md:block absolute left-0 right-0 top-[22px] h-px bg-line">
+      <div class="hidden md:block absolute left-6 right-6 top-[46px] h-px bg-line">
         <div id="stepLine" class="h-full bg-dink origin-left" style="transform:scaleX(0);transition:transform 1.8s cubic-bezier(.22,.61,.36,1)"></div>
       </div>
-      <div class="step reveal relative"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">1</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Enter your email</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Type in where the video link should go before the game starts.</p></div>
-      <div class="step reveal relative" style="transition-delay:.12s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">2</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Check live view</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Make sure the camera sees the whole court.</p></div>
-      <div class="step reveal relative" style="transition-delay:.24s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">3</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Tap record</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Play your game. Your logo goes on the video as it records.</p></div>
-      <div class="step reveal relative" style="transition-delay:.36s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">4</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Get the link</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">The recording uploads to the cloud and the link arrives in your inbox.</p></div>
+      <div class="step reveal relative card p-6"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">1</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Enter your email</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Type in where the video link should go before the game starts.</p></div>
+      <div class="step reveal relative card p-6" style="transition-delay:.12s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">2</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Check live view</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Make sure the camera sees the whole court.</p></div>
+      <div class="step reveal relative card p-6" style="transition-delay:.24s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">3</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Tap record</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Play your game. Your logo goes on the video as it records.</p></div>
+      <div class="step reveal relative card p-6" style="transition-delay:.36s"><div class="dot relative z-10 w-11 h-11 rounded-full bg-ink border border-line grid place-items-center font-display font-bold text-lg text-dink">4</div><h3 class="font-display text-2xl font-bold uppercase mt-6">Get the link</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">The recording uploads to the cloud and the link arrives in your inbox.</p></div>
     </div>
   </div>
 </section>
@@ -406,14 +423,17 @@ function logoFail(img) {
     <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4 max-w-2xl">Made for everyone on the court</h2>
     <div class="mt-14 grid md:grid-cols-3 gap-6">
       <div class="who reveal scale rounded-xl border border-line bg-ink p-8">
+        <span class="tile mb-10"><svg class="w-6 h-6"><use href="#i-rec"/></svg></span>
         <div class="big font-display text-5xl font-extrabold uppercase">Players</div>
         <p class="mt-4 text-white/55 leading-relaxed">Watch your games back, settle the line-call debates, and send the link to your partner.</p>
       </div>
       <div class="who reveal scale rounded-xl border border-line bg-ink p-8" style="transition-delay:.12s">
+        <span class="tile mb-10"><svg class="w-6 h-6"><use href="#i-logo"/></svg></span>
         <div class="big font-display text-5xl font-extrabold uppercase">Clubs</div>
         <p class="mt-4 text-white/55 leading-relaxed">Offer replays at your courts with your own logo on every video, not someone else's brand.</p>
       </div>
       <div class="who reveal scale rounded-xl border border-line bg-ink p-8" style="transition-delay:.24s">
+        <span class="tile mb-10"><svg class="w-6 h-6"><use href="#i-live"/></svg></span>
         <div class="big font-display text-5xl font-extrabold uppercase">Coaches</div>
         <p class="mt-4 text-white/55 leading-relaxed">Review footage with your students and point out what to work on, shot by shot.</p>
       </div>
@@ -421,90 +441,133 @@ function logoFail(img) {
   </div>
 </section>
 
-<!-- FAQ -->
-<section id="faq" class="py-24 md:py-32">
-  <div class="max-w-3xl mx-auto px-6">
-    <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">FAQ</p>
-    <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4">Common questions</h2>
-    <div class="mt-12 border-t border-line" id="faqList"></div>
+<!-- COURTS -->
+<section id="courts" class="relative py-24 md:py-32 border-b border-line overflow-hidden">
+  <div class="outline-text absolute -left-8 top-8 font-display font-extrabold italic text-[18rem] leading-none hidden lg:block" data-parallax="0.04">PLAY</div>
+  <div class="relative max-w-6xl mx-auto px-6">
+    <div class="flex flex-wrap items-end justify-between gap-8">
+      <div>
+        <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">Where to play</p>
+        <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4 max-w-2xl">Find DinkCam on court</h2>
+      </div>
+      <p class="reveal text-white/60 leading-relaxed max-w-sm">Step on, hit record and take your best rallies home. Our first court is ready for you in Cebu.</p>
+    </div>
+
+    <article class="court-card reveal scale mt-14 rounded-2xl border border-line bg-soft overflow-hidden">
+      <div class="grid lg:grid-cols-12">
+
+        <div class="court-hero relative lg:col-span-5 min-h-[420px] overflow-hidden flex flex-col items-center justify-center text-center px-8 py-16">
+          <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true">
+            <path d="M28 28h344v424H28zM28 160h344M28 320h344M200 28v132M200 320v132"/>
+          </svg>
+          <div class="absolute top-5 left-5 flex items-center gap-2 rounded-full bg-black/55 backdrop-blur px-3.5 py-1.5 text-[11px] font-semibold tracking-[.16em] uppercase">
+            <span class="recdot w-2 h-2 rounded-full bg-red-500"></span> DinkCam on court
+          </div>
+          <img src="winning-grounds.jpg" alt="The Winning Grounds Pickleball logo" class="court-logo relative w-64 h-64 object-cover" onerror="this.remove()">
+          <h3 class="relative font-display text-4xl font-extrabold uppercase leading-none mt-2">The Winning Grounds</h3>
+          <p class="relative mt-3 text-sm text-white/75 tracking-[.3em] uppercase">Pickleball &middot; Mandaue</p>
+          <div class="absolute bottom-5 right-5 rounded-md bg-dink text-black font-display font-extrabold italic uppercase px-3 py-1 text-lg -rotate-3">Court partner #1</div>
+        </div>
+
+        <div class="court-map relative lg:col-span-7 min-h-[420px] bg-ink">
+          <iframe title="Map to The Winning Grounds Pickleball" src="https://www.google.com/maps?q=The+Winning+Grounds+Pickleball,+A.+S.+Fortuna+St,+Mandaue&ll=10.340568,123.9268478&z=17&output=embed" class="absolute inset-0 w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 border-t border-line">
+        <div class="court-info p-6 md:p-7 ">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Address</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75">Herces Drive, A. S. Fortuna St, Banilad, Mandaue City, Cebu</div>
+        </div>
+        <div class="court-info p-6 md:p-7 border-t sm:border-t-0 sm:border-l border-line">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Hours</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75">Open 24 hours, Monday to Sunday</div>
+        </div>
+        <div class="court-info p-6 md:p-7 border-t sm:border-t-0 sm:border-l border-line">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Contact</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75"><a class="link-u" href="tel:+639493726687">0949 372 6687</a></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-5 border-t border-line p-6 md:p-7">
+        <p class="text-white/55 text-sm max-w-md">Enter your email on the DinkCam app before your game and your replay link comes to you.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://www.google.com/maps/dir/?api=1&destination=10.340568,123.9268478" target="_blank" rel="noopener" class="btn btn-lime inline-flex items-center gap-2 bg-dink text-black font-semibold px-6 py-3 rounded-md">
+            Get directions <svg class="ar w-4 h-4"><use href="#i-arrow"/></svg>
+          </a>
+          <a href="tel:+639493726687" class="btn inline-flex items-center gap-2 border border-line px-6 py-3 rounded-md text-white/80 hover:border-white/50 hover:text-white">Call the court</a>
+        </div>
+      </div>
+    </article>
+
   </div>
 </section>
 
-<!-- QUOTATION -->
-<section id="quote" class="relative py-24 md:py-32 bg-soft border-t border-line overflow-hidden">
-  <div class="outline-text absolute -right-10 bottom-0 font-display font-extrabold italic text-[20rem] leading-none hidden lg:block" data-parallax="-0.06">QUOTE</div>
-  <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-14">
-    <div class="lg:col-span-5">
-      <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">Get a quotation</p>
-      <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4">Want DinkCam at your court?</h2>
-      <p class="reveal mt-6 text-white/60 leading-relaxed max-w-sm">Tell us about your venue and what you need. We'll reply by email with a quotation.</p>
-      <ul class="mt-8 space-y-4 text-white/70">
-        <li class="reveal flex gap-4"><span class="font-display text-xl font-bold text-dink w-6">01</span>Send your details through the form</li>
-        <li class="reveal flex gap-4" style="transition-delay:.1s"><span class="font-display text-xl font-bold text-dink w-6">02</span>We review your court setup</li>
-        <li class="reveal flex gap-4" style="transition-delay:.2s"><span class="font-display text-xl font-bold text-dink w-6">03</span>You receive your quotation by email</li>
-      </ul>
-    </div>
-
-    <div class="lg:col-span-7">
-      <div class="reveal from-right relative rounded-2xl border border-line bg-ink p-7 md:p-10">
-        <form id="quoteForm" novalidate class="space-y-7">
-          <div class="grid sm:grid-cols-2 gap-7">
-            <div class="field"><input id="qName" name="from_name" type="text" placeholder=" " required autocomplete="name"><label for="qName">Full name *</label><span class="bar"></span></div>
-            <div class="field"><input id="qEmail" name="from_email" type="email" placeholder=" " required autocomplete="email"><label for="qEmail">Email *</label><span class="bar"></span></div>
-            <div class="field"><input id="qPhone" name="phone" type="tel" placeholder=" " autocomplete="tel"><label for="qPhone">Phone</label><span class="bar"></span></div>
-            <div class="field"><input id="qVenue" name="venue" type="text" placeholder=" "><label for="qVenue">Venue / club name</label><span class="bar"></span></div>
-          </div>
-          <div class="field">
-            <select id="qCourts" name="courts">
-              <option value=""></option><option>1 court</option><option>2 courts</option><option>3 to 4 courts</option><option>5 or more courts</option>
-            </select>
-            <label for="qCourts">Number of courts</label><span class="bar"></span>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-7">
-            <div class="field"><input id="qCourtName" name="court_name" type="text" placeholder=" " required><label for="qCourtName">Court name *</label><span class="bar"></span></div>
-            <div class="field"><input id="qCourtLoc" name="court_location" type="text" placeholder=" " required autocomplete="street-address"><label for="qCourtLoc">Court location *</label><span class="bar"></span></div>
-          </div>
-
-          <div class="field"><textarea id="qMsg" name="message" rows="3" placeholder=" " class="resize-none"></textarea><label for="qMsg">Anything else we should know?</label><span class="bar"></span></div>
-
-          <!-- honeypot -->
-          <input type="text" name="website" id="qHp" tabindex="-1" autocomplete="off" class="hidden">
-
-          <div class="flex flex-wrap items-center gap-5">
-            <button id="qBtn" type="submit" class="btn btn-lime inline-flex items-center justify-center gap-3 bg-dink text-black font-semibold px-8 py-4 rounded-md min-w-[210px]">
-              <span id="qBtnText">Request quotation</span><svg class="ar w-4 h-4" id="qBtnIcon"><use href="#i-arrow"/></svg><span id="qSpin" class="spinner hidden"></span>
-            </button>
-            <p id="qMsgBox" class="text-sm min-h-[20px] transition-opacity duration-500 opacity-0" role="status"></p>
-          </div>
-        </form>
-
-        <!-- success overlay -->
-        <div id="qDone" class="absolute inset-0 rounded-2xl bg-ink grid place-items-center text-center px-8 opacity-0 pointer-events-none transition-opacity duration-700">
-          <div>
-            <svg class="check w-16 h-16 mx-auto text-dink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" opacity=".25"/><path d="m7.5 12.5 3 3 6-7"/></svg>
-            <h3 class="font-display text-4xl font-extrabold uppercase mt-5">Request sent</h3>
-            <p class="text-white/60 mt-3 max-w-xs mx-auto">Thanks! We'll review your details and email your quotation soon.</p>
-            <button id="qAgain" type="button" class="link-u mt-6 text-sm text-white/70">Send another request</button>
+<!-- FAQ -->
+<section id="faq" class="py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12">
+    <div class="lg:col-span-4">
+      <div class="lg:sticky lg:top-28">
+        <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">FAQ</p>
+        <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4">Common questions</h2>
+        <div class="reveal mt-10">
+          <div class="card p-6">
+            <p class="font-display text-2xl font-bold uppercase">Still wondering?</p>
+            <p class="mt-2 text-sm text-white/55 leading-relaxed">Send us a message and ask us anything about DinkCam.</p>
+            <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="link-u inline-block mt-4 text-sm font-semibold text-dink">Message us on Facebook</a>
           </div>
         </div>
       </div>
     </div>
+    <div class="lg:col-span-8 border-t border-line self-start" id="faqList"></div>
+  </div>
+</section>
+
+<!-- CLOSING CTA -->
+<section class="px-6 pb-24">
+  <div class="court-next reveal scale relative max-w-6xl mx-auto rounded-3xl overflow-hidden text-black text-center px-6 py-20 md:py-28">
+    <svg class="spin-slow absolute -left-16 -bottom-16 w-64 h-64 opacity-[.14] pointer-events-none" viewBox="0 0 64 64" aria-hidden="true"><use href="#pball"/></svg>
+    <svg class="spin-slow absolute -right-12 -top-12 w-48 h-48 opacity-[.14] pointer-events-none" viewBox="0 0 64 64" aria-hidden="true"><use href="#pball"/></svg>
+    <h2 class="relative font-display font-extrabold italic uppercase text-5xl md:text-7xl leading-[.92]">Your court<br>could be next</h2>
+    <p class="relative mt-5 font-medium text-black/70 max-w-md mx-auto">Bring replays to your players, with your own logo on every video.</p>
+    <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="btn relative mt-9 inline-flex items-center gap-2 bg-ink text-white font-semibold px-8 py-4 rounded-md">
+      Get a quotation <svg class="ar w-4 h-4"><use href="#i-arrow"/></svg>
+    </a>
   </div>
 </section>
 
 </main>
 
-<footer class="border-t border-line">
-  <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-white/45">
-    <div class="flex items-center gap-3">
-      <img src="logo.png" alt="DinkCam" class="w-12 h-12 rounded-md object-cover" data-fallback-class="w-12 h-9 block" onerror="logoFail(this)">
-      <div><div class="font-display font-extrabold italic text-xl text-white leading-none">DINK<span class="text-dink">CAM</span></div><div class="text-[10px] tracking-[.3em] mt-1">PICKLEBALL RECORDS</div></div>
-    </div>
-    <p>&copy; <span id="year"></span> DinkCam. All rights reserved.</p>
-    <a href="#top" class="link-u">Back to top</a>
+<footer class="border-t border-line bg-soft">
+  <div class="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm">
+    <a href="#top" class="flex items-center gap-3">
+      <img src="logo.png" alt="DinkCam" class="w-9 h-9 rounded-md object-cover" data-fallback-class="w-9 h-7 block" onerror="logoFail(this)">
+      <div><div class="font-display font-extrabold italic text-xl leading-none">DINK<span class="text-dink">CAM</span></div><div class="text-[9px] tracking-[.3em] mt-0.5 text-white/45">PICKLEBALL RECORDS</div></div>
+    </a>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 text-white/60">
+      <li><a class="link-u" href="#features">Features</a></li>
+      <li><a class="link-u" href="#how">How it works</a></li>
+      <li><a class="link-u" href="#courts">Courts</a></li>
+      <li><a class="link-u" href="#faq">FAQ</a></li>
+      <li><a class="link-u text-dink" href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
+  </div>
+  <div class="max-w-6xl mx-auto px-6">
+    <p class="border-t border-line py-3 pr-20 text-xs text-white/35">&copy; <span id="year"></span> DinkCam. All rights reserved.</p>
   </div>
 </footer>
+
+<!-- Back to top: pickleball -->
+<a href="#top" id="toTop" aria-label="Back to top" title="Back to top">
+  <svg class="pb" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="32" fill="#C8F31D"/>
+    <g fill="#0a0a0a" opacity=".85"><circle cx="57.0" cy="32.0" r="3.2"/><circle cx="52.2" cy="46.7" r="3.2"/><circle cx="39.7" cy="55.8" r="3.2"/><circle cx="24.3" cy="55.8" r="3.2"/><circle cx="11.8" cy="46.7" r="3.2"/><circle cx="7.0" cy="32.0" r="3.2"/><circle cx="11.8" cy="17.3" r="3.2"/><circle cx="24.3" cy="8.2" r="3.2"/><circle cx="39.7" cy="8.2" r="3.2"/><circle cx="52.2" cy="17.3" r="3.2"/></g>
+  </svg>
+  <span class="tag" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+    TOP
+  </span>
+</a>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -513,10 +576,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer:fine)').matches;
-
-  /* ===== EmailJS ===== */
-  const EMAILJS = { publicKey: 'L6uRXN8WLyoKf2KwQ', serviceId: 'service_6obqxmm', templateId: 'template_rzlhxdf' };
-  if (window.emailjs) emailjs.init({ publicKey: EMAILJS.publicKey });
 
   /* ===== Favicon from logo.png ===== */
   const probe = new Image();
@@ -548,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ===== Ticker ===== */
   const words = ['Record', 'Replay', 'Share', 'Dink', 'Smash', 'Repeat'];
-  const tick = words.map(w => `<span>${w}</span><svg class="w-6 h-6"><use href="#ball"/></svg>`).join('');
+  const tick = words.map(w => `<span>${w}</span><svg class="w-6 h-6"><use href="#pball"/></svg>`).join('');
   $('#tickA').innerHTML = tick + tick; $('#tickB').innerHTML = tick + tick;
 
   /* ===== Features ===== */
@@ -571,12 +630,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ===== FAQ ===== */
   const faqs = [
-    ['What camera does it use?','DinkCam is set up around a TP-Link Tapo C200C Wi-Fi camera mounted at the court. The app connects to it over your local network.'],
+    ['What camera does it use?','DinkCam is set up around a TP-Link Tapo Wi-Fi camera mounted at the court. The app connects to it over your local network.'],
     ['Can I put my own logo on the videos?','Yes. Your logo is added to the recording itself.'],
-    ['How do I receive my replay?','Enter your email before recording. After you stop, the video uploads and a link is emailed to you.'],
-    ['Is it protected?','You sign in with an account, the dashboard sidebar is behind a 4-digit PIN, and the app supports fingerprint lock.'],
-    ['Which phones does it work on?','The app is built for Android.'],
-    ['How do I get a price?','Fill in the quotation form below and we will reply by email.']
+    ['How do I receive my replay?','Enter up to 4 emails before recording. After you stop, the video uploads and a link is emailed to you.'],
+    ['Is it protected?','You sign in with an account, the dashboard sidebar is behind a 4-digit PIN.'],
+    ['Which Device does it work on?','The Application is built for Android Devices.'],
+    ['How do I get a price?','Send us a message on our Facebook page with your venue details.']
   ];
   $('#faqList').innerHTML = faqs.map(([q, a], i) => `
     <div class="faq reveal border-b border-line" style="transition-delay:${i * 60}ms">
@@ -624,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
     prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
     nav.classList.toggle('bg-ink/85', s); nav.classList.toggle('backdrop-blur-md', s);
     nav.style.boxShadow = s ? '0 1px 0 #262626' : 'none';
+    $('#toTop').classList.toggle('show', scrollY > 400);
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const mm = $('#mobileMenu');
@@ -641,6 +701,20 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(loop);
     })();
   }
+
+  /* ===== Card spotlight ===== */
+  if (fine) $$('.card').forEach(c => c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  /* ===== Highlight the current section in the menu ===== */
+  const links = $$('nav a[href^="#"]');
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    const a = links.find(l => l.hash === '#' + e.target.id);
+    if (a) a.classList.toggle('current', e.isIntersecting);
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('main section[id]').forEach(x => spy.observe(x));
 
   /* ===== Magnetic buttons ===== */
   if (!reduce && fine) $$('.magnetic').forEach(b => {
@@ -754,54 +828,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   phoneDemo();
 
-  /* ===== Quotation form (EmailJS) ===== */
-  const form = $('#quoteForm'), btn = $('#qBtn'), msg = $('#qMsgBox'), done = $('#qDone');
-  $('#qCourts').addEventListener('change', e => e.target.classList.toggle('has-value', !!e.target.value));
-
-  function say(text, ok) {
-    msg.textContent = text; msg.className = 'text-sm min-h-[20px] transition-opacity duration-500 ' + (ok ? 'text-dink' : 'text-red-400');
-    msg.style.opacity = 1;
-  }
-  function busy(on) {
-    btn.disabled = on; btn.style.opacity = on ? .85 : 1;
-    $('#qSpin').classList.toggle('hidden', !on); $('#qBtnIcon').classList.toggle('hidden', on);
-    $('#qBtnText').textContent = on ? 'Sending...' : 'Request quotation';
-  }
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if ($('#qHp').value) return; // bot
-    const name = $('#qName').value.trim(), email = $('#qEmail').value.trim();
-    const courtName = $('#qCourtName').value.trim(), courtLocation = $('#qCourtLoc').value.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email) || !courtName || !courtLocation) {
-      say('Please enter your name, a valid email, and your court name and location.', false);
-      form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); return;
-    }
-    if (!window.emailjs) { say('Email service could not load. Check your internet connection and try again.', false); return; }
-
-    const params = {
-      from_name: name, name, user_name: name,
-      from_email: email, email, user_email: email, reply_to: email,
-      phone: $('#qPhone').value.trim() || 'Not provided',
-      venue: $('#qVenue').value.trim() || 'Not provided',
-      courts: $('#qCourts').value || 'Not specified',
-      court_name: courtName,
-      court_location: courtLocation,
-      message: $('#qMsg').value.trim() || 'No additional message',
-      subject: 'DinkCam quotation request from ' + name,
-      time: new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila' })
-    };
-    busy(true); msg.style.opacity = 0;
-    try {
-      await emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, params);
-      done.style.opacity = 1; done.style.pointerEvents = 'auto'; form.reset();
-      $('#qCourts').classList.remove('has-value');
-      const chk = done.querySelector('.check'); chk.replaceWith(chk.cloneNode(true)); // replay the check animation
-    } catch (err) {
-      console.error('EmailJS error:', err);
-      say('Sorry, your request could not be sent. Please try again in a moment.', false);
-    } finally { busy(false); }
-  });
-  $('#qAgain').addEventListener('click', () => { done.style.opacity = 0; done.style.pointerEvents = 'none'; msg.style.opacity = 0; });
 });
 </script>
 </body>
