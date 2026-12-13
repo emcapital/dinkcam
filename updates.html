@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Updates | DinkCam</title>
+<meta name="description" content="Download the latest DinkCam app update for Android.">
+<meta name="theme-color" content="#0a0a0a">
+<script>document.documentElement.classList.add('locked');</script>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { dink: '#C8F31D', ink: '#0a0a0a', soft: '#121212', line: '#262626' },
+    fontFamily: { display: ['"Barlow Condensed"', 'sans-serif'], body: ['Inter', 'sans-serif'] }
+  } }
+};
+</script>
+<style>
+  html { scroll-behavior:smooth; }
+  section[id] { scroll-margin-top:72px; }
+  body { background:#0a0a0a; color:#f4f4f2; font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .font-display { font-family:'Barlow Condensed',sans-serif; letter-spacing:.01em; }
+  ::selection { background:#C8F31D; color:#000; }
+  ::-webkit-scrollbar { width:9px; } ::-webkit-scrollbar-track { background:#0a0a0a; } ::-webkit-scrollbar-thumb { background:#2a2a2a; border-radius:9px; } ::-webkit-scrollbar-thumb:hover { background:#C8F31D; }
+
+  .reveal { opacity:0; transform:translate3d(0,30px,0); transition:opacity 1s cubic-bezier(.22,.61,.36,1), transform 1s cubic-bezier(.22,.61,.36,1); }
+  .reveal.show { opacity:1; transform:none; }
+  .intro { opacity:0; transform:translate3d(0,22px,0); animation:intro 1.1s cubic-bezier(.22,.61,.36,1) forwards; }
+  @keyframes intro { to { opacity:1; transform:none; } }
+
+  .link-u { background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat; transition:background-size .4s ease, color .25s; padding-bottom:2px; }
+  .link-u:hover { background-size:100% 1px; color:#C8F31D; }
+  .btn { position:relative; overflow:hidden; isolation:isolate; transition:transform .45s cubic-bezier(.22,.61,.36,1), color .3s, border-color .3s, box-shadow .4s; }
+  .btn:active { transform:scale(.97); }
+  .btn-lime::after { content:''; position:absolute; inset:0; z-index:-1; background:#fff; transform:translateY(101%); transition:transform .45s cubic-bezier(.22,.61,.36,1); }
+  .btn-lime:hover::after { transform:none; }
+  .btn-lime:hover { box-shadow:0 14px 30px -12px rgba(200,243,29,.45); }
+
+  .card { position:relative; overflow:hidden; border:1px solid #262626; border-radius:18px; background:linear-gradient(180deg,#151515,#0e0e0e); transition:border-color .4s, box-shadow .5s, opacity 1s, transform 1s; }
+  .card::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s; background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%), rgba(200,243,29,.13), transparent 70%); }
+  .card:hover { border-color:rgba(200,243,29,.35); box-shadow:0 30px 50px -30px rgba(0,0,0,.9); }
+  .card:hover::after { opacity:1; }
+  .tile { display:inline-grid; place-items:center; width:52px; height:52px; border-radius:14px; background:rgba(200,243,29,.1); border:1px solid rgba(200,243,29,.22); color:#C8F31D; font:800 22px 'Barlow Condensed',sans-serif; transition:background-color .4s, color .4s, transform .5s cubic-bezier(.34,1.56,.64,1); }
+  .card:hover .tile { background:#C8F31D; color:#0a0a0a; transform:rotate(-8deg); }
+
+  .draw path { stroke-dasharray:1; stroke-dashoffset:1; animation:draw 3.2s .4s cubic-bezier(.22,.61,.36,1) forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  .ticker { display:flex; width:max-content; animation:ticker 38s linear infinite; }
+  @keyframes ticker { to { transform:translateX(-50%); } }
+  .outline-text { color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.07); user-select:none; pointer-events:none; }
+  .recdot { animation:rec 1.6s ease-in-out infinite; }
+  @keyframes rec { 50% { opacity:.2; } }
+  .court-next { background-color:#C8F31D; background-image:linear-gradient(rgba(10,10,10,.09) 2px, transparent 2px), linear-gradient(90deg, rgba(10,10,10,.09) 2px, transparent 2px); background-size:56px 56px; }
+  .spin-slow { animation:spin 40s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #progress { transform-origin:left; transform:scaleX(0); }
+
+  #toTop { position:fixed; right:calc(20px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); width:56px; height:56px; border-radius:50%; z-index:60; display:grid; place-items:center; opacity:0; visibility:hidden; transform:translateY(20px); transition:.4s cubic-bezier(.34,1.56,.64,1); }
+  #toTop.show { opacity:1; visibility:visible; transform:none; }
+  #toTop .tt-bounce { position:absolute; inset:0; animation:ballBounce 1.6s cubic-bezier(.28,.84,.42,1) infinite; }
+  #toTop .tt-ball { width:100%; height:100%; display:block; filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)); transition:transform .7s cubic-bezier(.22,.61,.36,1); }
+  #toTop:hover .tt-ball { transform:rotate(180deg) scale(1.08); }
+  #toTop:active .tt-ball { transform:rotate(360deg) scale(.92); }
+  @keyframes ballBounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+
+  /* ---------- Password gate ---------- */
+  #gate { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:24px; background:#0a0a0a; overflow:hidden; transition:transform .9s cubic-bezier(.77,0,.18,1), opacity .5s ease .4s; }
+  #gate.hidden { display:none; }
+  #gate.leaving { transform:translateY(-100%); opacity:0; pointer-events:none; }
+  html.locked, html.locked body { overflow:hidden; height:100%; }
+
+  .gate-glow { position:absolute; left:50%; top:50%; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; background:radial-gradient(circle, rgba(200,243,29,.18), transparent 65%); animation:gateGlow 5s ease-in-out infinite; pointer-events:none; }
+  @keyframes gateGlow { 0%,100% { opacity:.5; transform:scale(.85); } 50% { opacity:1; transform:scale(1.15); } }
+  .gate-draw path { stroke-dasharray:1; stroke-dashoffset:1; animation:draw 3.2s .2s cubic-bezier(.22,.61,.36,1) forwards; }
+
+  .gate-card { animation:gateIn .9s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes gateIn { from { opacity:0; transform:translateY(40px) scale(.94); } to { opacity:1; transform:none; } }
+  .gate-card > * { opacity:0; animation:gateItem .7s cubic-bezier(.22,.61,.36,1) forwards; }
+  .gate-card > :nth-child(1) { animation-delay:.35s; }
+  .gate-card > :nth-child(2) { animation-delay:.45s; }
+  .gate-card > :nth-child(3) { animation-delay:.55s; }
+  .gate-card > :nth-child(4) { animation-delay:.65s; }
+  .gate-card > :nth-child(5) { animation-delay:.1s; }
+  .gate-card > :nth-child(6) { animation-delay:.75s; }
+  @keyframes gateItem { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  .gate-card > .gate-logo { animation:gateItem .7s cubic-bezier(.22,.61,.36,1) .35s forwards, bob 3s ease-in-out 1.2s infinite; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+  .gate-input { transition:border-color .3s, box-shadow .3s; }
+  .gate-input:focus { box-shadow:0 0 0 3px rgba(200,243,29,.18); }
+  .gate-card.shake { animation:shake .45s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake { 10%,90% { transform:translateX(-2px); } 20%,80% { transform:translateX(4px); } 30%,50%,70% { transform:translateX(-8px); } 40%,60% { transform:translateX(8px); } }
+  #gate.leaving .gate-card { animation:gateOut .55s ease forwards; }
+  @keyframes gateOut { to { opacity:0; transform:scale(1.08) translateY(-20px); } }
+
+  /* ---------- Site-wide animation ---------- */
+  body { animation:pageIn .9s ease backwards; }
+  @keyframes pageIn { from { opacity:0; } }
+  body.page-out { opacity:0; transition:opacity .35s ease; }
+  .hdr { animation:headerIn .9s cubic-bezier(.22,.61,.36,1) backwards; }
+  @keyframes headerIn { from { transform:translateY(-100%); opacity:0; } }
+  html.locked .hdr, html.locked main .intro, html.locked main .draw path, html.locked main .float { animation-play-state:paused; }
+  .float { animation:float 7s ease-in-out infinite; pointer-events:none; }
+  @keyframes float { 0%,100% { transform:translateY(0) rotate(0deg); } 50% { transform:translateY(-22px) rotate(25deg); } }
+  .pulse-glow { animation:glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { box-shadow:0 0 0 0 rgba(200,243,29,.45); } 50% { box-shadow:0 0 0 14px rgba(200,243,29,0); } }
+  .shimmer { background:linear-gradient(100deg,#C8F31D 30%,#ffffff 50%,#C8F31D 70%); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmer 3.2s linear infinite; }
+  @keyframes shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    .reveal, .intro { opacity:1; transform:none; animation:none; transition:none; }
+    .ticker, .recdot, .spin-slow { animation:none; }
+    .draw path, .gate-draw path { animation:none; stroke-dashoffset:0; }
+    #toTop .tt-bounce { animation:none; }
+    body, .hdr, .float, .pulse-glow, .shimmer, .gate-glow, .gate-card, .gate-card.shake { animation:none; }
+    .gate-card > * { animation:none; opacity:1; }
+    #gate { transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-glow" aria-hidden="true"></div>
+  <svg class="gate-draw absolute inset-0 w-full h-full opacity-[.07] pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+    <path pathLength="1" d="M120 90h960v620H120zM120 250h960M120 400h960M120 550h960M600 90v160M600 550v160"/>
+  </svg>
+  <svg class="spin-slow absolute -left-16 -bottom-16 w-72 h-72 opacity-[.10]" aria-hidden="true"><use href="#pball"/></svg>
+  <svg class="spin-slow absolute -right-12 -top-12 w-56 h-56 opacity-[.10]" aria-hidden="true"><use href="#pball"/></svg>
+  <div id="gateCard" class="gate-card card w-full max-w-sm p-8 text-center">
+    <img src="logo.png" alt="" class="gate-logo w-14 h-14 rounded-md object-cover mx-auto" onerror="this.remove()">
+    <h1 id="gateTitle" class="font-display font-extrabold uppercase text-4xl leading-none mt-6">Enter <span class="text-dink">password</span></h1>
+    <p class="text-sm text-white/55 mt-3">This page is private. Enter the password to continue.</p>
+    <input id="gatePass" type="password" autocomplete="off" placeholder="Password" class="gate-input mt-6 w-full bg-ink border border-line rounded-md px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-dink">
+    <p id="gateErr" class="hidden mt-3 text-sm text-red-400">Wrong password. Try again.</p>
+    <button id="gateBtn" type="button" class="btn btn-lime relative z-10 mt-5 w-full bg-dink text-black font-semibold px-8 py-3.5 rounded-md">Unlock</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#C8F31D"/><g fill="#0a0a0a"><circle cx="32" cy="14" r="3.4"/><circle cx="19" cy="22" r="3.4"/><circle cx="45" cy="22" r="3.4"/><circle cx="32" cy="31" r="3.4"/><circle cx="14" cy="37" r="3.4"/><circle cx="50" cy="37" r="3.4"/><circle cx="24" cy="43" r="3.4"/><circle cx="40" cy="43" r="3.4"/><circle cx="32" cy="53" r="3.4"/></g></symbol>
+</svg>
+
+<div id="progress" class="fixed top-0 inset-x-0 h-[3px] bg-dink z-[70]"></div>
+
+<header class="hdr fixed top-0 inset-x-0 z-50 bg-ink/85 backdrop-blur-md border-b border-line">
+  <div class="max-w-6xl mx-auto px-6 h-[72px] flex items-center">
+    <a href="index.html" class="flex items-center gap-3">
+      <img src="logo.png" alt="" class="w-10 h-10 rounded-md object-cover" onerror="this.remove()">
+      <span class="font-display font-extrabold italic text-[26px] leading-none tracking-wide">DINK<span class="text-dink">CAM</span></span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO + LATEST UPDATE -->
+<section class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+  <svg class="draw absolute inset-0 w-full h-full opacity-[.06] pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+    <path pathLength="1" d="M120 90h960v620H120zM120 250h960M120 400h960M120 550h960M600 90v160M600 550v160"/>
+  </svg>
+  <div class="outline-text absolute -right-6 top-24 font-display font-extrabold italic text-[18rem] leading-none hidden lg:block">NEW</div>
+  <svg class="float absolute left-[5%] top-36 w-10 h-10 opacity-50 hidden md:block" aria-hidden="true"><use href="#pball"/></svg>
+  <svg class="float absolute left-[46%] bottom-10 w-7 h-7 opacity-40 hidden md:block" style="animation-duration:9s;animation-delay:-3s" aria-hidden="true"><use href="#pball"/></svg>
+  <svg class="float absolute right-[7%] bottom-16 w-12 h-12 opacity-40 hidden lg:block" style="animation-duration:8s;animation-delay:-5s" aria-hidden="true"><use href="#pball"/></svg>
+
+  <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-5">
+      <p class="intro flex items-center gap-3 text-dink text-sm font-semibold tracking-[.2em] uppercase"><span class="h-px w-10 bg-dink"></span>App updates</p>
+      <h1 class="intro font-display font-extrabold uppercase text-[56px] sm:text-7xl lg:text-[80px] leading-[.92] mt-5" style="animation-delay:.15s">Fresh build.<br>Ready to <span class="text-dink">serve.</span></h1>
+      <p class="intro mt-7 text-lg text-white/65 leading-relaxed max-w-md" style="animation-delay:.3s">Download the newest DinkCam app and install it on your Android device.</p>
+    </div>
+
+    <div class="lg:col-span-7 intro" style="animation-delay:.45s">
+      <div class="card p-6 md:p-9">
+        <div class="flex items-center justify-between gap-4">
+          <span class="flex items-center gap-2 text-[12px] font-semibold tracking-[.16em] uppercase"><i class="recdot w-2.5 h-2.5 rounded-full bg-red-500"></i>Latest release</span>
+          <img src="logo.png" alt="" class="w-12 h-12 rounded-md object-cover" onerror="this.remove()">
+        </div>
+        <h2 class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-none mt-8">Version <span id="version" class="shimmer"></span></h2>
+        <p id="meta" class="text-sm text-white/45 mt-2"></p>
+        <h3 class="mt-8 border-t border-line pt-6 font-display font-bold uppercase text-2xl">What's new</h3>
+        <ul id="notes" class="mt-3 space-y-3 text-white/65"></ul>
+        <a id="download" class="btn btn-lime relative z-10 mt-8 block text-center bg-dink text-black font-semibold px-8 py-4 rounded-md">Download update</a>
+        <p id="deviceNote" class="hidden mt-4 text-sm text-white/55">This app is for Android. Open this page on your Android device to install it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<section class="bg-dink text-black overflow-hidden" aria-hidden="true">
+  <div id="ticker" class="ticker py-3 font-display font-extrabold uppercase text-2xl tracking-wider"></div>
+</section>
+
+<!-- INSTALL -->
+<section id="install" class="py-24 md:py-32 bg-soft border-b border-line">
+  <div class="max-w-6xl mx-auto px-6">
+    <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">How to install</p>
+    <h2 class="reveal font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4">Download. Install. Play.</h2>
+    <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="card reveal p-6"><span class="tile">1</span><h3 class="font-display text-2xl font-bold uppercase mt-6">Download</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Tap Download update on your Android device.</p></div>
+      <div class="card reveal p-6" style="transition-delay:.1s"><span class="tile">2</span><h3 class="font-display text-2xl font-bold uppercase mt-6">Open the file</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Find it in your notifications or your Downloads folder.</p></div>
+      <div class="card reveal p-6" style="transition-delay:.2s"><span class="tile">3</span><h3 class="font-display text-2xl font-bold uppercase mt-6">Allow install</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">If Android asks, allow your browser to install this app. You can turn it off afterwards.</p></div>
+      <div class="card reveal p-6" style="transition-delay:.3s"><span class="tile">4</span><h3 class="font-display text-2xl font-bold uppercase mt-6">Update</h3><p class="text-white/55 mt-2 text-[15px] leading-relaxed">Tap Update or Install, then open DinkCam.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="px-6 py-24">
+  <div class="court-next reveal relative max-w-6xl mx-auto rounded-3xl overflow-hidden text-black text-center px-6 py-20">
+    <svg class="spin-slow absolute -left-16 -bottom-16 w-64 h-64 opacity-[.14]" aria-hidden="true"><use href="#pball"/></svg>
+    <svg class="spin-slow absolute -right-12 -top-12 w-48 h-48 opacity-[.14]" aria-hidden="true"><use href="#pball"/></svg>
+    <h2 class="relative font-display font-extrabold italic uppercase text-5xl md:text-7xl leading-[.92]">Need help<br>updating?</h2>
+    <p class="relative mt-5 font-medium text-black/70">Send us a message and we'll help you out.</p>
+    <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="btn relative mt-9 inline-block bg-ink text-white font-semibold px-8 py-4 rounded-md">Message us on Facebook</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="border-t border-line bg-soft">
+  <div class="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm">
+    <a href="index.html" class="flex items-center gap-3">
+      <img src="logo.png" alt="" class="w-9 h-9 rounded-md object-cover" onerror="this.remove()">
+      <div><div class="font-display font-extrabold italic text-xl leading-none">DINK<span class="text-dink">CAM</span></div><div class="text-[9px] tracking-[.3em] mt-0.5 text-white/45">PICKLEBALL RECORDS</div></div>
+    </a>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 text-white/60">
+      <li><a class="link-u" href="index.html">Home</a></li>
+      <li><a class="link-u" href="index.html#courts">Courts</a></li>
+      <li><a class="link-u text-dink" href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener">Facebook</a></li>
+      <li><a class="link-u text-dink" href="https://www.instagram.com/dinkcamcebu/" target="_blank" rel="noopener">Instagram</a></li>
+    </ul>
+  </div>
+  <div class="max-w-6xl mx-auto px-6">
+    <p class="border-t border-line pt-3 pb-20 xl:pb-3 pr-20 text-xs text-white/35">&copy; <span id="year"></span> DinkCam. All rights reserved.</p>
+  </div>
+</footer>
+
+<a href="#top" id="toTop" aria-label="Back to top" title="Back to top">
+  <span class="tt-bounce"><svg class="tt-ball" viewBox="0 0 64 64" aria-hidden="true"><use href="#pball"/></svg></span>
+</a>
+
+<script>
+/* ===== PASSWORD GATE ===== */
+const PASSWORD = 'DinkCam888';
+(function () {
+  const root = document.documentElement;
+  const gate = document.getElementById('gate');
+  const input = document.getElementById('gatePass');
+  const err = document.getElementById('gateErr');
+  gate.classList.remove('hidden');
+  input.focus();
+  const card = document.getElementById('gateCard');
+  const btn = document.getElementById('gateBtn');
+  const tryUnlock = () => {
+    if (input.value === PASSWORD) {
+      btn.textContent = 'Welcome \u2713';
+      gate.classList.add('leaving');
+      root.classList.remove('locked');
+      setTimeout(() => gate.classList.add('hidden'), 1000);
+    } else {
+      err.classList.remove('hidden');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      input.value = '';
+      input.focus();
+    }
+  };
+  document.getElementById('gateBtn').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+})();
+/* ========================= */
+
+/* ===== EDIT THIS PART FOR EVERY NEW UPDATE ===== */
+const UPDATE = {
+  version: '1.0',
+  date: 'December 14, 2026',
+  size: '104 MB',
+  apkUrl: './DinkCam (The Winning Grounds).apk',
+  notes: ['First release of the DinkCam app.']
+};
+/* =============================================== */
+
+const $ = id => document.getElementById(id);
+$('version').textContent = UPDATE.version;
+$('meta').textContent = [UPDATE.date, UPDATE.size, 'Android'].filter(Boolean).join(' · ');
+UPDATE.notes.forEach((text, i) => {
+  const li = document.createElement('li');
+  li.className = 'flex gap-3 intro';
+  li.style.animationDelay = (0.7 + i * 0.12) + 's';
+  li.innerHTML = '<svg class="w-4 h-4 mt-1 shrink-0" aria-hidden="true"><use href="#pball"/></svg><span></span>';
+  li.lastChild.textContent = text;
+  $('notes').appendChild(li);
+});
+$('year').textContent = new Date().getFullYear();
+
+const button = $('download');
+if (UPDATE.apkUrl) {
+  button.href = UPDATE.apkUrl;
+  button.setAttribute('download', '');
+  button.classList.add('pulse-glow');
+} else {
+  button.textContent = 'Update coming soon';
+  button.setAttribute('aria-disabled', 'true');
+  button.classList.add('opacity-40', 'pointer-events-none');
+}
+if (!/Android/i.test(navigator.userAgent)) $('deviceNote').classList.remove('hidden');
+
+const words = ['Record', 'Replay', 'Share', 'Dink', 'Smash', 'Repeat']
+  .map(w => `<span>${w}</span><svg class="w-6 h-6"><use href="#pball"/></svg>`).join('');
+$('ticker').innerHTML = `<div class="flex items-center gap-8 pr-8 whitespace-nowrap">${words + words}</div>`.repeat(2);
+
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+document.querySelectorAll('.card').forEach(c => c.addEventListener('mousemove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
+
+const onScroll = () => {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  $('progress').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  $('toTop').classList.toggle('show', scrollY > 400);
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* page-leave fade for internal links */
+document.querySelectorAll('a[href]').forEach(a => a.addEventListener('click', e => {
+  const href = a.getAttribute('href');
+  if (!href || href.startsWith('#') || a.target === '_blank' || a.hasAttribute('download') ||
+      /^(https?:|mailto:|tel:)/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  document.body.classList.add('page-out');
+  setTimeout(() => { location.href = href; }, 350);
+}));
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>
+</body>
+</html>
