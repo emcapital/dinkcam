@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -205,6 +204,18 @@
           Try direct download instead
         </a>
 
+        <!-- HIGHLIGHTS (only shown when the email has a highlights link) -->
+        <section id="hl" class="mt-6 hidden rounded-2xl border border-[#C6FF00]/30 bg-[#C6FF00]/[.05] p-4">
+          <h2 class="text-lg font-extrabold">Highlights</h2>
+          <p class="mt-1 text-xs text-gray-400">The best moments from your game, one short video.</p>
+          <button id="hlBtn"
+            class="mt-3 w-full rounded-full border-2 border-[#C6FF00] py-3 text-base font-extrabold text-[#C6FF00] transition hover:bg-[#C6FF00] hover:text-[#0B0D0F] active:scale-95 disabled:opacity-40">
+            Download highlights
+          </button>
+          <p id="hlStatus" role="status" class="mt-2 text-xs text-gray-400"></p>
+          <a id="hlDirect" class="mt-1 hidden text-sm underline">Try direct download instead</a>
+        </section>
+
         <!-- IPHONE INSTRUCTIONS -->
         <section id="iosTip" class="mt-5 hidden rounded-2xl border border-white/10 bg-black/40 p-4 text-sm">
 
@@ -269,6 +280,9 @@
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     let link = '';
+    let hlLink = '';
+    let hlName = 'dinkcam-highlights.mp4';
+    let hlFile = null;
     let name = 'dinkcam.mp4';
     let file = null;
     let ends = 0;
@@ -322,16 +336,38 @@
     // GET VIDEO LINK
     try {
 
-      link = decodeURIComponent(location.hash.slice(1));
+      // Game link first, highlights link (optional) after "&h="
+      const parts = location.hash.slice(1).split('&h=');
+      link = decodeURIComponent(parts[0]);
+
+      const isVideoUrl = x => {
+        try {
+          const v = new URL(x);
+          return v.protocol === 'https:' &&
+            v.hostname.endsWith('.amazonaws.com') &&
+            v.pathname.includes('/recordings/');
+        } catch (_) {
+          return false;
+        }
+      };
 
       const u = new URL(link);
 
-      if (
-        u.protocol !== 'https:' ||
-        !u.hostname.endsWith('.amazonaws.com') ||
-        !u.pathname.includes('/recordings/')
-      ) {
+      if (!isVideoUrl(link)) {
         throw new Error('Invalid video URL');
+      }
+
+      if (parts[1]) {
+        const h = decodeURIComponent(parts[1]);
+        if (isVideoUrl(h)) {
+          hlLink = h;
+          hlName = decodeURIComponent(new URL(h).pathname.split('/').pop());
+          $('hl').classList.remove('hidden');
+          $('hlDirect').href = h;
+          $('hlDirect').target = '_blank';
+          $('hlDirect').rel = 'noopener noreferrer';
+          if (isIOS) $('hlBtn').textContent = 'Get highlights';
+        }
       }
 
       name = decodeURIComponent(u.pathname.split('/').pop());
@@ -478,6 +514,70 @@
 
       btn.disabled = false;
     }
+
+    // DOWNLOAD HIGHLIGHTS (same steps as the game video, with its own button)
+    const hlBtn = $('hlBtn');
+    const hlStatus = $('hlStatus');
+
+    hlBtn.addEventListener('click', async () => {
+
+      if (!hlLink || (ends && Date.now() >= ends)) {
+        hlBtn.disabled = true;
+        hlBtn.textContent = 'Link expired';
+        hlStatus.textContent = 'This highlights link no longer works.';
+        return;
+      }
+
+      if (!isIOS || !navigator.canShare) {
+        location.href = hlLink;
+        hlStatus.textContent = 'Download started. Check your downloads.';
+        return;
+      }
+
+      if (!hlFile) {
+        hlBtn.disabled = true;
+        hlBtn.textContent = 'Getting highlights';
+
+        try {
+          const res = await fetch(hlLink);
+          if (!res.ok) throw new Error('Download failed');
+
+          const total = Number(res.headers.get('Content-Length'));
+          const reader = res.body.getReader();
+          const chunks = [];
+          let got = 0;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            got += value.length;
+            if (total) hlStatus.textContent = Math.round(got / total * 100) + '% loaded';
+          }
+
+          hlFile = new File(chunks, hlName, { type: 'video/mp4' });
+          hlStatus.textContent = 'Ready to save.';
+          hlBtn.textContent = 'Save highlights to Photos';
+        } catch (e) {
+          hlStatus.textContent = 'The highlights did not load. Check your internet and try again.';
+          hlBtn.textContent = 'Try again';
+          $('hlDirect').classList.remove('hidden');
+        }
+
+        hlBtn.disabled = false;
+        return;
+      }
+
+      try {
+        if (!navigator.canShare({ files: [hlFile] })) throw new Error('unsupported');
+        await navigator.share({ files: [hlFile] });
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          hlStatus.textContent = 'Saving is not supported here. Open this page in Safari.';
+          $('hlDirect').classList.remove('hidden');
+        }
+      }
+    });
 
     // DOWNLOAD BUTTON
     btn.addEventListener('click', async () => {
