@@ -113,6 +113,13 @@
       font-weight: 800;
     }
 
+    /* Many highlights: the list scrolls inside its own box */
+    #hlList {
+      max-height: 22rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
       main {
         max-width: 64rem !important;
@@ -204,16 +211,12 @@
           Try direct download instead
         </a>
 
-        <!-- HIGHLIGHTS (only shown when the email has a highlights link) -->
+        <!-- HIGHLIGHTS (only shown when the email has a highlights link). Every clip is its own video. -->
         <section id="hl" class="mt-6 hidden rounded-2xl border border-[#C6FF00]/30 bg-[#C6FF00]/[.05] p-4">
           <h2 class="text-lg font-extrabold">Highlights</h2>
-          <p class="mt-1 text-xs text-gray-400">The best moments from your game, one short video.</p>
-          <button id="hlBtn"
-            class="mt-3 w-full rounded-full border-2 border-[#C6FF00] py-3 text-base font-extrabold text-[#C6FF00] transition hover:bg-[#C6FF00] hover:text-[#0B0D0F] active:scale-95 disabled:opacity-40">
-            Download highlights
-          </button>
-          <p id="hlStatus" role="status" class="mt-2 text-xs text-gray-400"></p>
-          <a id="hlDirect" class="mt-1 hidden text-sm underline">Try direct download instead</a>
+          <p class="mt-1 text-xs text-gray-400">Short clips from your game, one every 30 seconds. Download only the ones you want.</p>
+          <p id="hlStatus" role="status" class="mt-2 text-xs text-gray-400">Loading highlights...</p>
+          <ul id="hlList" class="mt-3 space-y-2"></ul>
         </section>
 
         <!-- IPHONE INSTRUCTIONS -->
@@ -280,13 +283,26 @@
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     let link = '';
-    let hlLink = '';
-    let hlName = 'dinkcam-highlights.mp4';
-    let hlFile = null;
+    let hlUrl = '';   // the highlights index (a small file that lists every clip)
     let name = 'dinkcam.mp4';
     let file = null;
     let ends = 0;
     let countdownInterval = null;
+
+    // Only our own recordings on AWS are accepted
+    const isVideoUrl = x => {
+      try {
+        const v = new URL(x);
+        return v.protocol === 'https:' &&
+          v.hostname.endsWith('.amazonaws.com') &&
+          v.pathname.includes('/recordings/');
+      } catch (_) {
+        return false;
+      }
+    };
+
+    // 75 -> "1:15"
+    const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
     // ANIMATION
     function move(x) {
@@ -336,20 +352,9 @@
     // GET VIDEO LINK
     try {
 
-      // Game link first, highlights link (optional) after "&h="
+      // Game link first, highlights index link (optional) after "&h="
       const parts = location.hash.slice(1).split('&h=');
       link = decodeURIComponent(parts[0]);
-
-      const isVideoUrl = x => {
-        try {
-          const v = new URL(x);
-          return v.protocol === 'https:' &&
-            v.hostname.endsWith('.amazonaws.com') &&
-            v.pathname.includes('/recordings/');
-        } catch (_) {
-          return false;
-        }
-      };
 
       const u = new URL(link);
 
@@ -360,13 +365,8 @@
       if (parts[1]) {
         const h = decodeURIComponent(parts[1]);
         if (isVideoUrl(h)) {
-          hlLink = h;
-          hlName = decodeURIComponent(new URL(h).pathname.split('/').pop());
+          hlUrl = h;
           $('hl').classList.remove('hidden');
-          $('hlDirect').href = h;
-          $('hlDirect').target = '_blank';
-          $('hlDirect').rel = 'noopener noreferrer';
-          if (isIOS) $('hlBtn').textContent = 'Get highlights';
         }
       }
 
@@ -515,69 +515,132 @@
       btn.disabled = false;
     }
 
-    // DOWNLOAD HIGHLIGHTS (same steps as the game video, with its own button)
-    const hlBtn = $('hlBtn');
-    const hlStatus = $('hlStatus');
+    // HIGHLIGHTS: the index file lists every clip. Each clip is its own video with its own button.
+    async function loadHighlights() {
+      const st = $('hlStatus');
 
-    hlBtn.addEventListener('click', async () => {
-
-      if (!hlLink || (ends && Date.now() >= ends)) {
-        hlBtn.disabled = true;
-        hlBtn.textContent = 'Link expired';
-        hlStatus.textContent = 'This highlights link no longer works.';
-        return;
-      }
-
-      if (!isIOS || !navigator.canShare) {
-        location.href = hlLink;
-        hlStatus.textContent = 'Download started. Check your downloads.';
-        return;
-      }
-
-      if (!hlFile) {
-        hlBtn.disabled = true;
-        hlBtn.textContent = 'Getting highlights';
-
-        try {
-          const res = await fetch(hlLink);
-          if (!res.ok) throw new Error('Download failed');
-
-          const total = Number(res.headers.get('Content-Length'));
-          const reader = res.body.getReader();
-          const chunks = [];
-          let got = 0;
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            got += value.length;
-            if (total) hlStatus.textContent = Math.round(got / total * 100) + '% loaded';
-          }
-
-          hlFile = new File(chunks, hlName, { type: 'video/mp4' });
-          hlStatus.textContent = 'Ready to save.';
-          hlBtn.textContent = 'Save highlights to Photos';
-        } catch (e) {
-          hlStatus.textContent = 'The highlights did not load. Check your internet and try again.';
-          hlBtn.textContent = 'Try again';
-          $('hlDirect').classList.remove('hidden');
-        }
-
-        hlBtn.disabled = false;
+      if (ends && Date.now() >= ends) {
+        st.textContent = 'This highlights link no longer works.';
         return;
       }
 
       try {
-        if (!navigator.canShare({ files: [hlFile] })) throw new Error('unsupported');
-        await navigator.share({ files: [hlFile] });
-      } catch (e) {
-        if (e.name !== 'AbortError') {
-          hlStatus.textContent = 'Saving is not supported here. Open this page in Safari.';
-          $('hlDirect').classList.remove('hidden');
+        let clips;
+
+        if (/\.mp4$/i.test(new URL(hlUrl).pathname)) {
+          // Older emails linked to one single highlights video
+          clips = [{
+            n: 1,
+            at: 0,
+            url: hlUrl,
+            name: decodeURIComponent(new URL(hlUrl).pathname.split('/').pop())
+          }];
+        } else {
+          const res = await fetch(hlUrl);
+          if (!res.ok) throw new Error('index');
+          const data = await res.json();
+          clips = (data.clips || []).filter(c => c && isVideoUrl(String(c.url)));
+          clips.sort((a, b) => (a.n || 0) - (b.n || 0));
         }
+
+        if (!clips.length) throw new Error('none');
+
+        st.textContent = clips.length === 1 ? '1 clip ready.' : clips.length + ' clips ready.';
+        clips.forEach((c, i) => addClip(c, i));
+
+      } catch (e) {
+        st.textContent = 'The highlights could not be loaded. Try again later.';
       }
-    });
+    }
+
+    function addClip(c, i) {
+      const number = c.n || i + 1;
+      const start = 'Starts at ' + mmss(Number(c.at) || 0);
+      let clipFile = null;
+
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 p-3';
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0';
+
+      const title = document.createElement('p');
+      title.className = 'text-sm font-semibold';
+      title.textContent = 'Highlight ' + number;
+
+      const sub = document.createElement('p');
+      sub.className = 'text-xs text-gray-400';
+      sub.textContent = start;
+
+      info.append(title, sub);
+
+      const b = document.createElement('button');
+      b.className = 'shrink-0 rounded-full border-2 border-[#C6FF00] px-4 py-2 text-sm font-extrabold text-[#C6FF00] transition hover:bg-[#C6FF00] hover:text-[#0B0D0F] active:scale-95 disabled:opacity-40';
+      b.textContent = isIOS ? 'Get' : 'Download';
+
+      li.append(info, b);
+      $('hlList').appendChild(li);
+
+      b.addEventListener('click', async () => {
+
+        if (ends && Date.now() >= ends) {
+          b.disabled = true;
+          b.textContent = 'Expired';
+          sub.textContent = 'This highlight link no longer works.';
+          return;
+        }
+
+        // Android and computers: the browser downloads the clip
+        if (!isIOS || !navigator.canShare) {
+          location.href = c.url;
+          sub.textContent = 'Download started.';
+          return;
+        }
+
+        // iPhone / iPad: get the clip first, then share it so it can be saved to Photos
+        if (!clipFile) {
+          b.disabled = true;
+          b.textContent = 'Loading';
+
+          try {
+            const res = await fetch(c.url);
+            if (!res.ok) throw new Error('Download failed');
+
+            const total = Number(res.headers.get('Content-Length'));
+            const reader = res.body.getReader();
+            const chunks = [];
+            let got = 0;
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              got += value.length;
+              if (total) sub.textContent = Math.round(got / total * 100) + '% loaded';
+            }
+
+            clipFile = new File(chunks, c.name || ('dinkcam-highlight-' + number + '.mp4'), { type: 'video/mp4' });
+            sub.textContent = 'Ready to save.';
+            b.textContent = 'Save';
+          } catch (e) {
+            sub.textContent = 'Did not load. Check your internet and try again.';
+            b.textContent = 'Try again';
+          }
+
+          b.disabled = false;
+          return;
+        }
+
+        try {
+          if (!navigator.canShare({ files: [clipFile] })) throw new Error('unsupported');
+          await navigator.share({ files: [clipFile] });
+        } catch (e) {
+          if (e.name !== 'AbortError') {
+            sub.textContent = 'Saving is not supported here. Open this page in Safari.';
+          }
+        }
+      });
+    }
 
     // DOWNLOAD BUTTON
     btn.addEventListener('click', async () => {
@@ -628,6 +691,8 @@
 
     });
 
+    // Show the highlight clips (if the email had a highlights link)
+    if (hlUrl) loadHighlights();
   </script>
 
 </body>
