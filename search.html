@@ -199,15 +199,12 @@
           Download video
         </button>
 
-        <!-- STATUS AND COUNTDOWN -->
+        <!-- STATUS -->
         <div class="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs">
           <p id="status" role="status" class="text-gray-400"></p>
-
-          <p id="timer" class="font-semibold text-[#C6FF00] tabular-nums">
-          </p>
         </div>
 
-        <a id="direct" class="mt-2 hidden text-sm underline">
+        <a id="direct" href="#" class="mt-2 hidden text-sm underline">
           Try direct download instead
         </a>
 
@@ -277,20 +274,21 @@
     const status = $('status');
     const direct = $('direct');
     const ball = $('ball');
-    const timer = $('timer');
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    let link = '';
+    // Our API makes a fresh download link every time someone clicks. The videos never expire.
+    const API = 'https://19btkjjoka.execute-api.ap-southeast-2.amazonaws.com/get-download-link';
+    const KEY_RE = /^private\/[^\/]+\/recordings\/[^\/]+$/;
+
+    let link = '';    // the game video (an S3 key, or an old signed link from an earlier email)
     let hlUrl = '';   // the highlights index (a small file that lists every clip)
     let name = 'dinkcam.mp4';
     let file = null;
-    let ends = 0;
-    let countdownInterval = null;
 
-    // Only our own recordings on AWS are accepted
-    const isVideoUrl = x => {
+    // Old emails carry a full signed link; only our own recordings on AWS are accepted
+    const isUrl = x => {
       try {
         const v = new URL(x);
         return v.protocol === 'https:' &&
@@ -300,6 +298,20 @@
         return false;
       }
     };
+
+    const isRef = x => KEY_RE.test(x) || isUrl(x);
+
+    // Turns a key into a fresh 5-minute download link (old signed links pass straight through)
+    async function sign(ref) {
+      if (isUrl(ref)) return ref;
+      const res = await fetch(API + '?key=' + encodeURIComponent(ref));
+      if (!res.ok) throw new Error(res.status === 404 ? 'missing' : 'sign');
+      return (await res.json()).url;
+    }
+
+    const signError = e => e && e.message === 'missing'
+      ? 'This video could not be found.'
+      : 'Could not get your link. Check your internet and try again.';
 
     // 75 -> "1:15"
     const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -317,38 +329,6 @@
       });
     }
 
-    // THREE-DAY EXPIRATION COUNTDOWN
-    function tick() {
-      if (!ends) return;
-
-      const left = Math.max(0, Math.floor((ends - Date.now()) / 1000));
-
-      if (left <= 0) {
-        timer.textContent = 'Link expired';
-
-        if (!file) {
-          btn.disabled = true;
-          status.textContent = 'This video link no longer works.';
-          btn.textContent = 'Link expired';
-        }
-
-        clearInterval(countdownInterval);
-        return;
-      }
-
-      const days = Math.floor(left / 86400);
-      const hours = Math.floor((left % 86400) / 3600);
-      const minutes = Math.floor((left % 3600) / 60);
-      const seconds = left % 60;
-
-      timer.textContent =
-        'Expires in ' +
-        days + 'd ' +
-        hours + 'h ' +
-        minutes + 'm ' +
-        seconds + 's';
-    }
-
     // GET VIDEO LINK
     try {
 
@@ -356,21 +336,19 @@
       const parts = location.hash.slice(1).split('&h=');
       link = decodeURIComponent(parts[0]);
 
-      const u = new URL(link);
-
-      if (!isVideoUrl(link)) {
-        throw new Error('Invalid video URL');
+      if (!isRef(link)) {
+        throw new Error('Invalid video link');
       }
 
       if (parts[1]) {
         const h = decodeURIComponent(parts[1]);
-        if (isVideoUrl(h)) {
+        if (isRef(h)) {
           hlUrl = h;
           $('hl').classList.remove('hidden');
         }
       }
 
-      name = decodeURIComponent(u.pathname.split('/').pop());
+      name = decodeURIComponent(link.split('?')[0].split('/').pop());
 
       // RECORDING DATE
       const m = name.match(/(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/);
@@ -394,32 +372,6 @@
           });
       }
 
-      // READ ACTUAL AWS PRESIGNED URL EXPIRATION
-      const d = u.searchParams.get('X-Amz-Date');
-      const seconds = Number(u.searchParams.get('X-Amz-Expires'));
-
-      if (d && seconds > 0) {
-
-        const signedAt = Date.parse(
-          d.replace(
-            /(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/,
-            '$1-$2-$3T$4:$5:$6Z'
-          )
-        );
-
-        if (!Number.isNaN(signedAt)) {
-          ends = signedAt + seconds * 1000;
-
-          tick();
-
-          countdownInterval = setInterval(tick, 1000);
-        }
-      }
-
-      direct.href = link;
-      direct.target = '_blank';
-      direct.rel = 'noopener noreferrer';
-
       if (isIOS) {
         btn.textContent = 'Get video';
         $('iosTip').classList.remove('hidden');
@@ -435,15 +387,20 @@
 
     }
 
-    // DOWNLOAD VIDEO
+    // "Try direct download instead" asks for a fresh link too
+    direct.addEventListener('click', async e => {
+      e.preventDefault();
+      try {
+        location.href = await sign(link);
+      } catch (err) {
+        status.textContent = signError(err);
+      }
+    });
+
+    // DOWNLOAD VIDEO (iPhone / iPad: get the file first, then share it to Photos)
     async function getVideo() {
 
-      if (!link || (ends && Date.now() >= ends)) {
-        btn.disabled = true;
-        btn.textContent = 'Link expired';
-        status.textContent = 'This video link no longer works.';
-        return;
-      }
+      if (!link) return;
 
       btn.disabled = true;
       btn.textContent = 'Getting your video';
@@ -452,7 +409,7 @@
 
       try {
 
-        const res = await fetch(link);
+        const res = await fetch(await sign(link));
 
         if (!res.ok) {
           throw new Error('Download failed');
@@ -503,8 +460,9 @@
 
         move(8);
 
-        status.textContent =
-          'The video did not load. Check your internet and try again.';
+        status.textContent = e && (e.message === 'missing' || e.message === 'sign')
+          ? signError(e)
+          : 'The video did not load. Check your internet and try again.';
 
         btn.textContent = 'Try again';
 
@@ -519,29 +477,16 @@
     async function loadHighlights() {
       const st = $('hlStatus');
 
-      if (ends && Date.now() >= ends) {
-        st.textContent = 'This highlights link no longer works.';
-        return;
-      }
-
       try {
-        let clips;
+        const res = await fetch(await sign(hlUrl));
+        if (!res.ok) throw new Error('index');
+        const data = await res.json();
 
-        if (/\.mp4$/i.test(new URL(hlUrl).pathname)) {
-          // Older emails linked to one single highlights video
-          clips = [{
-            n: 1,
-            at: 0,
-            url: hlUrl,
-            name: decodeURIComponent(new URL(hlUrl).pathname.split('/').pop())
-          }];
-        } else {
-          const res = await fetch(hlUrl);
-          if (!res.ok) throw new Error('index');
-          const data = await res.json();
-          clips = (data.clips || []).filter(c => c && isVideoUrl(String(c.url)));
-          clips.sort((a, b) => (a.n || 0) - (b.n || 0));
-        }
+        // New recordings list each clip by "key"; "url" is kept for older recordings
+        const clips = (data.clips || [])
+          .map(c => c && { ...c, ref: String(c.key || c.url || '') })
+          .filter(c => c && isRef(c.ref));
+        clips.sort((a, b) => (a.n || 0) - (b.n || 0));
 
         if (!clips.length) throw new Error('none');
 
@@ -583,17 +528,16 @@
 
       b.addEventListener('click', async () => {
 
-        if (ends && Date.now() >= ends) {
-          b.disabled = true;
-          b.textContent = 'Expired';
-          sub.textContent = 'This highlight link no longer works.';
-          return;
-        }
-
         // Android and computers: the browser downloads the clip
         if (!isIOS || !navigator.canShare) {
-          location.href = c.url;
-          sub.textContent = 'Download started.';
+          b.disabled = true;
+          try {
+            location.href = await sign(c.ref);
+            sub.textContent = 'Download started.';
+          } catch (e) {
+            sub.textContent = signError(e);
+          }
+          b.disabled = false;
           return;
         }
 
@@ -603,7 +547,7 @@
           b.textContent = 'Loading';
 
           try {
-            const res = await fetch(c.url);
+            const res = await fetch(await sign(c.ref));
             if (!res.ok) throw new Error('Download failed');
 
             const total = Number(res.headers.get('Content-Length'));
@@ -645,19 +589,22 @@
     // DOWNLOAD BUTTON
     btn.addEventListener('click', async () => {
 
+      // Android and computers: the browser downloads the video
       if (!isIOS || !navigator.canShare) {
 
-        if (!link || (ends && Date.now() >= ends)) {
-          btn.disabled = true;
-          btn.textContent = 'Link expired';
-          status.textContent = 'This video link no longer works.';
-          return;
+        if (!link) return;
+
+        btn.disabled = true;
+        status.textContent = 'Getting your link...';
+
+        try {
+          location.href = await sign(link);
+          status.textContent = 'Download started. Check your downloads.';
+        } catch (e) {
+          status.textContent = signError(e);
         }
 
-        location.href = link;
-
-        status.textContent = 'Download started. Check your downloads.';
-
+        btn.disabled = false;
         return;
       }
 
