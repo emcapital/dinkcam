@@ -140,17 +140,19 @@ function logoFail(img) {
   /* ---------- Where to play ---------- */
   .court-card { box-shadow:0 50px 90px -45px rgba(0,0,0,.95); }
   .court-hero { background:radial-gradient(circle at 50% 42%, #a5532f 0%, #8c3f24 55%, #5e2816 100%); }
+  .court-hero.upy { background:radial-gradient(circle at 50% 42%, #2f7d3a 0%, #1f5a2b 55%, #123a1b 100%); }
   .court-logo { -webkit-mask-image:radial-gradient(closest-side, #000 68%, transparent 100%); mask-image:radial-gradient(closest-side, #000 68%, transparent 100%); transition:transform .8s cubic-bezier(.22,.61,.36,1); }
   .court-hero:hover .court-logo { transform:scale(1.07); }
   .court-map iframe { filter:invert(.92) hue-rotate(180deg) saturate(.65) brightness(.95) contrast(.92); transition:filter .5s; }
   .court-map:hover iframe { filter:none; }
   .court-info { transition:background-color .35s; } .court-info:hover { background:#171717; }
   .court-next { background-color:#C8F31D; background-image:linear-gradient(rgba(10,10,10,.09) 2px, transparent 2px), linear-gradient(90deg, rgba(10,10,10,.09) 2px, transparent 2px); background-size:56px 56px; }
+  .soon-dot { animation:rec 1.6s ease-in-out infinite; }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior:auto; }
     .reveal, .intro, .w > span { opacity:1; transform:none; animation:none; transition:none; }
-    .ticker, .recdot, .bracket, .sweep::after, .spin-slow { animation:none; }
+    .ticker, .recdot, .bracket, .sweep::after, .spin-slow, .soon-dot { animation:none; }
     .draw * { animation:none; stroke-dashoffset:0; }
   }
 </style>
@@ -450,9 +452,10 @@ function logoFail(img) {
         <p class="reveal text-dink text-sm font-semibold tracking-[.2em] uppercase">Where to play</p>
         <h2 data-split class="font-display font-extrabold uppercase text-5xl md:text-6xl leading-[.95] mt-4 max-w-2xl">Find DinkCam on court</h2>
       </div>
-      <p class="reveal text-white/60 leading-relaxed max-w-sm">Step on, hit record and take your best rallies home. Our first court is ready for you in Cebu.</p>
+      <p class="reveal text-white/60 leading-relaxed max-w-sm">Step on, hit record and take your best rallies home. Our first court is ready for you in Cebu, and DinkCam is coming soon to Ormoc.</p>
     </div>
 
+    <!-- THE WINNING GROUNDS, MANDAUE -->
     <article class="court-card reveal scale mt-14 rounded-2xl border border-line bg-soft overflow-hidden">
       <div class="grid lg:grid-cols-12">
 
@@ -496,6 +499,54 @@ function logoFail(img) {
             Get directions <svg class="ar w-4 h-4"><use href="#i-arrow"/></svg>
           </a>
           <a href="tel:+639493726687" class="btn inline-flex items-center justify-center gap-2 text-center text-sm sm:text-base border border-line px-3 sm:px-6 py-3 rounded-md text-white/80 hover:border-white/50 hover:text-white">Call the court</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- UPTOWN PICKLE YARD, ORMOC -->
+    <article class="court-card reveal scale mt-8 rounded-2xl border border-line bg-soft overflow-hidden">
+      <div class="grid lg:grid-cols-12">
+
+        <div class="court-hero upy relative lg:col-span-5 min-h-[420px] overflow-hidden flex flex-col items-center justify-center text-center px-8 py-16">
+          <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true">
+            <path d="M28 28h344v424H28zM28 160h344M28 320h344M200 28v132M200 320v132"/>
+          </svg>
+          <div class="absolute top-5 left-5 flex items-center gap-2 rounded-full bg-black/55 backdrop-blur px-3.5 py-1.5 text-[11px] font-semibold tracking-[.16em] uppercase">
+            <span class="soon-dot w-2 h-2 rounded-full bg-dink"></span> Installing soon
+          </div>
+          <img src="uptown-pickle-yard.png" alt="Uptown Pickle Yard logo" class="court-logo relative w-64 h-64 object-cover" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='uptown-pickle-yard.jpg';}else{this.remove();}">
+          <h3 class="relative font-display text-4xl font-extrabold uppercase leading-none mt-2">Uptown Pickle Yard</h3>
+          <p class="relative mt-3 text-sm text-white/75 tracking-[.3em] uppercase">Pickleball &middot; Ormoc</p>
+          <div class="absolute bottom-5 right-5 rounded-md bg-dink text-black font-display font-extrabold italic uppercase px-3 py-1 text-lg -rotate-3">Court partner #2</div>
+        </div>
+
+        <div class="court-map relative lg:col-span-7 min-h-[420px] bg-ink">
+          <iframe title="Map to Uptown Pickle Yard, Ormoc" src="https://www.google.com/maps?q=Uptown+Pickle+Yard,+Ormoc+City,+Leyte&z=16&output=embed" class="absolute inset-0 w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 border-t border-line">
+        <div class="court-info p-6 md:p-7 ">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Address</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75">Uptown Pickle Yard (UPY), Ormoc City, Leyte</div>
+        </div>
+        <div class="court-info p-6 md:p-7 border-t sm:border-t-0 sm:border-l border-line">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Status</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75">DinkCam installation coming soon</div>
+        </div>
+        <div class="court-info p-6 md:p-7 border-t sm:border-t-0 sm:border-l border-line">
+          <div class="text-[11px] font-semibold tracking-[.2em] uppercase text-dink">Contact</div>
+          <div class="mt-2 text-[15px] leading-relaxed text-white/75"><a class="link-u" href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener">Message DinkCam on Facebook</a></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-5 border-t border-line p-6 md:p-7">
+        <p class="text-white/55 text-sm max-w-md">DinkCam is being installed here soon. Once it is live, enter your email on the app before your game and your replay link comes to you.</p>
+        <div class="grid grid-cols-2 gap-3 w-full sm:flex sm:w-auto">
+          <a href="https://www.google.com/maps/dir/?api=1&destination=Uptown+Pickle+Yard+Ormoc+City+Leyte" target="_blank" rel="noopener" class="btn btn-lime inline-flex items-center justify-center gap-2 text-center text-sm sm:text-base bg-dink text-black font-semibold px-3 sm:px-6 py-3 rounded-md">
+            Get directions <svg class="ar w-4 h-4"><use href="#i-arrow"/></svg>
+          </a>
+          <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener" class="btn inline-flex items-center justify-center gap-2 text-center text-sm sm:text-base border border-line px-3 sm:px-6 py-3 rounded-md text-white/80 hover:border-white/50 hover:text-white">Message us</a>
         </div>
       </div>
     </article>
