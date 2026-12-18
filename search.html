@@ -120,6 +120,32 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* "Stay on this screen" pop up */
+    #stayModal {
+      padding: max(1rem, env(safe-area-inset-top))
+               max(1rem, env(safe-area-inset-right))
+               max(1rem, env(safe-area-inset-bottom))
+               max(1rem, env(safe-area-inset-left));
+    }
+
+    #stayModal .card {
+      animation: pop .28s cubic-bezier(.2, .9, .3, 1.2);
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(16px) scale(.94); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    #stayModal .ring {
+      animation: ring 1.8s ease-out infinite;
+    }
+
+    @keyframes ring {
+      from { opacity: .6; transform: scale(.8); }
+      to   { opacity: 0; transform: scale(1.5); }
+    }
+
     @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
       main {
         max-width: 64rem !important;
@@ -267,6 +293,41 @@
 
   </main>
 
+  <!-- STAY ON THIS SCREEN POP UP (shown once a download starts) -->
+  <div id="stayModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="stayTitle" aria-describedby="stayText">
+
+    <div class="card w-full max-w-sm rounded-[1.75rem] border border-[#C6FF00]/40 bg-[#15191D] p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,.6)]">
+
+      <div class="relative mx-auto grid h-16 w-16 place-items-center">
+        <span class="ring absolute inset-0 rounded-full border-2 border-[#C6FF00]"></span>
+        <span class="grid h-14 w-14 place-items-center rounded-full border border-[#C6FF00]/50 bg-[#C6FF00]/10">
+          <svg viewBox="0 0 24 24" class="h-7 w-7 text-[#C6FF00]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v10"></path>
+            <path d="M7.5 10.5 12 15l4.5-4.5"></path>
+            <path d="M5 19h14"></path>
+          </svg>
+        </span>
+      </div>
+
+      <h2 id="stayTitle" class="mt-4 text-xl font-extrabold">
+        Your download has started
+      </h2>
+
+      <p id="stayText" class="mt-2 text-sm leading-relaxed text-gray-400">
+        Please <span class="font-semibold text-white">stay on this screen</span> and keep your screen on until it finishes.
+        Leaving this page, switching apps or locking your phone can delay or cancel the download.
+      </p>
+
+      <button id="stayOk"
+        class="mt-5 w-full rounded-full bg-[#C6FF00] py-3.5 text-base font-extrabold text-[#0B0D0F] shadow-[0_10px_30px_rgba(198,255,0,.3)] transition hover:brightness-110 active:scale-95 focus-visible:outline focus-visible:outline-4 focus-visible:outline-white">
+        OK, I'll stay on this screen
+      </button>
+
+    </div>
+  </div>
+
   <script>
     const $ = id => document.getElementById(id);
 
@@ -286,6 +347,43 @@
     let hlUrl = '';   // the highlights index (a small file that lists every clip)
     let name = 'dinkcam.mp4';
     let file = null;
+
+    // STAY ON THIS SCREEN POP UP
+    const stayModal = $('stayModal');
+    const stayOk = $('stayOk');
+    let wakeLock = null;
+
+    // Asks the phone not to dim or lock the screen while the download runs
+    async function keepAwake() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (_) {
+        // Not supported or refused: the pop up still tells the person to stay
+      }
+    }
+
+    // The browser drops the lock when the page is hidden, so ask again when it is back
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !stayModal.classList.contains('hidden')) keepAwake();
+    });
+
+    function showStay() {
+      stayModal.classList.remove('hidden');
+      stayModal.classList.add('flex');
+      keepAwake();
+      stayOk.focus();
+    }
+
+    function hideStay() {
+      stayModal.classList.add('hidden');
+      stayModal.classList.remove('flex');
+    }
+
+    // Only the confirm button closes it, so the message is always seen
+    stayOk.addEventListener('click', hideStay);
 
     // Old emails carry a full signed link; only our own recordings on AWS are accepted
     const isUrl = x => {
@@ -404,6 +502,7 @@
       e.preventDefault();
       try {
         location.href = await sign(link);
+        showStay();
       } catch (err) {
         status.textContent = signError(err);
       }
@@ -418,6 +517,8 @@
       btn.textContent = 'Getting your video';
 
       ball.classList.remove('waiting');
+
+      showStay();
 
       try {
 
@@ -481,6 +582,9 @@
         direct.classList.remove('hidden');
 
       }
+
+      // The video is loaded (or it failed), so there is nothing left to wait for
+      hideStay();
 
       btn.disabled = false;
     }
@@ -546,6 +650,7 @@
           try {
             location.href = await sign(c.ref);
             sub.textContent = 'Download started.';
+            showStay();
           } catch (e) {
             sub.textContent = signError(e);
           }
@@ -557,6 +662,7 @@
         if (!clipFile) {
           b.disabled = true;
           b.textContent = 'Loading';
+          showStay();
 
           try {
             const res = await fetch(await sign(c.ref));
@@ -583,6 +689,7 @@
             b.textContent = 'Try again';
           }
 
+          hideStay();
           b.disabled = false;
           return;
         }
@@ -612,6 +719,7 @@
         try {
           location.href = await sign(link);
           status.textContent = 'Download started. Check your downloads.';
+          showStay();
         } catch (e) {
           status.textContent = signError(e);
         }
