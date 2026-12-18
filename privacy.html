@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D0F">
+
+  <link id="favicon" rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23C8F31D'/%3E%3Cg fill='%230a0a0a'%3E%3Ccircle cx='32' cy='22' r='2.6'/%3E%3Ccircle cx='23' cy='30' r='2.6'/%3E%3Ccircle cx='41' cy='30' r='2.6'/%3E%3Ccircle cx='32' cy='33' r='2.6'/%3E%3Ccircle cx='26' cy='41' r='2.6'/%3E%3Ccircle cx='38' cy='41' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
+
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <title>Privacy Policy | DinkCam</title>
+  <meta name="description" content="How DinkCam collects, uses and protects your information when you record, receive and download your pickleball game videos. Last updated December 18, 2026.">
+  <meta property="og:title" content="Privacy Policy | DinkCam">
+  <meta property="og:description" content="How DinkCam collects, uses and protects your information when you record, receive and download your pickleball game videos.">
+  <meta property="og:type" content="website">
+
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lets CSS know JavaScript is running, so reveal animations never hide content without it -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    :root {
+      --lime: #C6FF00;
+      --bg: #0B0D0F;
+      --card: #12161A;
+      --muted: #aab2b9;
+      --line: rgba(255,255,255,.1);
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5.5rem;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: Sora, sans-serif;
+      background: var(--bg);
+      overflow-x: hidden;
+      padding: max(1rem, env(safe-area-inset-top))
+               max(.75rem, env(safe-area-inset-right))
+               max(1.25rem, env(safe-area-inset-bottom))
+               max(.75rem, env(safe-area-inset-left));
+    }
+
+    @media (min-width: 640px) {
+      body { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+    }
+
+    /* ---------- Animated background ---------- */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+              mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(70px);
+      opacity: .55;
+      will-change: transform;
+    }
+
+    .blob.a {
+      width: 46vmax; height: 46vmax;
+      left: -12vmax; top: -14vmax;
+      background: rgba(198,255,0,.16);
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+
+    .blob.b {
+      width: 40vmax; height: 40vmax;
+      right: -14vmax; bottom: -12vmax;
+      background: rgba(198,255,0,.09);
+      animation: drift2 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 { to { transform: translate(8vmax, 6vmax) scale(1.12); } }
+    @keyframes drift2 { to { transform: translate(-7vmax, -5vmax) scale(1.1); } }
+
+    /* ---------- Reading progress ---------- */
+    #progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 100%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--lime), #fff);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      box-shadow: 0 0 12px rgba(198,255,0,.7);
+    }
+
+    /* ---------- Layout (full width) ---------- */
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      border-radius: 1.5rem;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      -webkit-backdrop-filter: blur(14px);
+              backdrop-filter: blur(14px);
+      padding: 1.1rem;
+    }
+
+    @media (min-width: 640px)  { .shell { border-radius: 2rem; padding: 2rem; } }
+    @media (min-width: 1024px) { .shell { padding: 3rem; } }
+
+    .layout {
+      display: grid;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      .layout { grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; }
+    }
+
+    /* ---------- Header ---------- */
+    .logo { letter-spacing: .2em; }
+
+    .live-dot {
+      position: relative;
+      width: .5rem; height: .5rem;
+      border-radius: 999px;
+      background: var(--lime);
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--lime);
+      animation: ping 2s var(--ease) infinite;
+    }
+
+    @keyframes ping {
+      0%   { transform: scale(1); opacity: .8; }
+      80%,100% { transform: scale(3.2); opacity: 0; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) { .hero { grid-template-columns: 1fr auto; } }
+
+    .grad-text {
+      background: linear-gradient(100deg, #fff 30%, var(--lime) 100%);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
+      background-size: 200% 100%;
+      animation: shine 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes shine { to { background-position: 100% 0; } }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      padding: .3rem .7rem;
+      font-size: .72rem;
+      color: #cfd5da;
+    }
+
+    .ball-wrap {
+      position: relative;
+      display: none;
+      width: 9rem;
+      height: 9rem;
+      place-items: center;
+    }
+
+    @media (min-width: 768px) { .ball-wrap { display: grid; } }
+
+    .ball {
+      width: 6.5rem;
+      height: 6.5rem;
+      animation: bounce 2.4s cubic-bezier(.3,0,.4,1) infinite;
+      filter: drop-shadow(0 0 22px rgba(198,255,0,.35));
+    }
+
+    .ball-shadow {
+      position: absolute;
+      bottom: .35rem;
+      width: 5rem;
+      height: .8rem;
+      border-radius: 50%;
+      background: rgba(198,255,0,.25);
+      filter: blur(6px);
+      animation: shadow 2.4s cubic-bezier(.3,0,.4,1) infinite;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(14px) rotate(0); }
+      50%     { transform: translateY(-14px) rotate(180deg); }
+    }
+
+    @keyframes shadow {
+      0%,100% { transform: scaleX(1.15); opacity: .9; }
+      50%     { transform: scaleX(.7);   opacity: .35; }
+    }
+
+    /* ---------- Summary cards ---------- */
+    .summary {
+      display: grid;
+      gap: .75rem;
+      grid-template-columns: 1fr;
+      margin-top: 1.75rem;
+    }
+
+    @media (min-width: 560px)  { .summary { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .summary { grid-template-columns: repeat(4, 1fr); } }
+
+    .sum-card {
+      position: relative;
+      border: 1px solid rgba(198,255,0,.22);
+      background: linear-gradient(160deg, rgba(198,255,0,.08), rgba(198,255,0,.02));
+      border-radius: 1.1rem;
+      padding: 1rem;
+      transition: transform .35s var(--ease), border-color .35s, box-shadow .35s;
+    }
+
+    .sum-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(198,255,0,.6);
+      box-shadow: 0 14px 34px rgba(0,0,0,.4), 0 0 0 1px rgba(198,255,0,.15);
+    }
+
+    .sum-card .ic {
+      display: grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: .7rem;
+      background: var(--lime);
+      color: var(--bg);
+      transition: transform .4s var(--ease);
+    }
+
+    .sum-card:hover .ic { transform: rotate(-8deg) scale(1.1); }
+
+    .sum-card p {
+      margin-top: .7rem;
+      font-size: .84rem;
+      line-height: 1.6;
+      color: #cfd5da;
+    }
+
+    .sum-card a { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+
+    /* ---------- Table of contents ---------- */
+    .toc-desktop { display: none; }
+
+    @media (min-width: 1024px) {
+      .toc-desktop {
+        display: block;
+        position: sticky;
+        top: 1.25rem;
+        align-self: start;
+        max-height: calc(100vh - 2.5rem);
+        overflow-y: auto;
+        border: 1px solid var(--line);
+        background: rgba(0,0,0,.3);
+        border-radius: 1.1rem;
+        padding: 1rem;
+      }
+    }
+
+    .toc-desktop h2 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; }
+
+    .toc-desktop ol { margin-top: .75rem; display: grid; gap: .1rem; }
+
+    .toc-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      border-radius: .6rem;
+      padding: .4rem .55rem;
+      font-size: .82rem;
+      color: #8d969d;
+      text-decoration: none;
+      transition: color .25s, background .25s, transform .25s var(--ease);
+    }
+
+    .toc-link .num {
+      flex: none;
+      width: 1.35rem;
+      font-size: .7rem;
+      font-weight: 800;
+      color: #5d666d;
+      transition: color .25s;
+    }
+
+    .toc-link:hover { color: #fff; background: rgba(255,255,255,.05); transform: translateX(3px); }
+
+    .toc-link.active {
+      color: #0B0D0F;
+      background: var(--lime);
+      font-weight: 600;
+    }
+
+    .toc-link.active .num { color: #0B0D0F; }
+
+    /* Mobile chip bar */
+    .chipbar {
+      position: sticky;
+      top: .5rem;
+      z-index: 40;
+      margin: 1.25rem -.25rem 0;
+      border: 1px solid var(--line);
+      background: rgba(11,13,15,.85);
+      -webkit-backdrop-filter: blur(12px);
+              backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: .35rem;
+      display: flex;
+      gap: .35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chipbar::-webkit-scrollbar { display: none; }
+    .chipbar .toc-link { flex: none; white-space: nowrap; border-radius: 999px; padding: .45rem .8rem; }
+    .chipbar .toc-link:hover { transform: none; }
+
+    @media (min-width: 1024px) { .chipbar { display: none; } }
+
+    /* ---------- Policy sections ---------- */
+    .policy section {
+      position: relative;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      border-radius: 1.25rem;
+      padding: 1.1rem;
+      margin-top: 1rem;
+      transition: border-color .35s, background .35s;
+    }
+
+    .policy section:first-child { margin-top: 0; }
+
+    @media (min-width: 640px) { .policy section { padding: 1.5rem 1.75rem; margin-top: 1.25rem; } }
+
+    .policy section:hover { border-color: rgba(198,255,0,.28); background: rgba(255,255,255,.04); }
+
+    .policy h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      line-height: 1.3;
+    }
+
+    @media (min-width: 640px) { .policy h2 { font-size: 1.25rem; } }
+
+    .policy h2 .n {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.9rem;
+      height: 1.9rem;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--bg);
+      font-size: .78rem;
+      font-weight: 800;
+      transition: transform .5s var(--ease);
+    }
+
+    .policy section:hover h2 .n { transform: rotate(360deg); }
+
+    .policy h3 {
+      margin-top: 1.25rem;
+      font-size: .95rem;
+      font-weight: 600;
+      color: #fff;
+      padding-left: .75rem;
+      border-left: 3px solid var(--lime);
+    }
+
+    .policy p,
+    .policy li {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.75;
+    }
+
+    .policy p  { margin-top: .8rem; }
+    .policy ul { margin-top: .75rem; padding-left: 1.1rem; list-style: disc; }
+    .policy li { margin-top: .4rem; padding-left: .15rem; }
+    .policy li::marker { color: var(--lime); }
+    .policy strong { color: #fff; font-weight: 600; }
+
+    .policy a {
+      color: var(--lime);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-word;
+      transition: opacity .2s;
+    }
+
+    .policy a:hover { opacity: .75; }
+
+    .policy a:focus-visible,
+    .toc-link:focus-visible,
+    #top:focus-visible,
+    .btn:focus-visible,
+    .table-wrap:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    /* ---------- Table ---------- */
+    .table-wrap {
+      margin-top: 1rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+    }
+
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+
+    .table-wrap th {
+      text-align: left;
+      padding: .75rem .9rem;
+      color: var(--bg);
+      background: var(--lime);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .table-wrap td {
+      padding: .7rem .9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      vertical-align: top;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .table-wrap td:first-child { color: #fff; font-weight: 600; }
+
+    .table-wrap tbody tr { transition: background .25s; }
+    .table-wrap tbody tr:hover { background: rgba(198,255,0,.06); }
+
+    /* On phones every table row becomes a small card, so nothing scrolls sideways */
+    @media (max-width: 639px) {
+      .table-wrap { border: 0; overflow: visible; }
+      .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+      .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .table-wrap tr {
+        margin-top: .65rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: rgba(255,255,255,.03);
+        overflow: hidden;
+      }
+      .table-wrap td { border-top: 0; padding: .45rem .9rem; }
+      .table-wrap td:first-child { background: rgba(198,255,0,.1); color: #fff; padding-top: .65rem; padding-bottom: .65rem; }
+      .table-wrap td:not(:first-child)::before {
+        content: attr(data-label);
+        display: block;
+        font-size: .65rem;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: var(--lime);
+        margin-bottom: .1rem;
+      }
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.15);
+      padding: .6rem 1.25rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      transition: transform .3s var(--ease), border-color .3s, color .3s, background .3s;
+    }
+
+    .btn:hover { border-color: var(--lime); color: var(--lime); transform: translateY(-2px); }
+    .btn:active { transform: scale(.97); }
+
+    .btn.solid { background: var(--lime); color: var(--bg); border-color: var(--lime); }
+    .btn.solid:hover { background: #fff; border-color: #fff; color: var(--bg); }
+
+    @media (max-width: 479px) {
+      footer .btns { width: 100%; }
+      footer .btn { flex: 1 1 100%; }
+    }
+
+    /* ---------- Back to top ---------- */
+    #top {
+      position: fixed;
+      z-index: 50;
+      right: max(1rem, env(safe-area-inset-right));
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 999px;
+      border: 1px solid rgba(198,255,0,.5);
+      background: #15191D;
+      color: var(--lime);
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(.9);
+      transition: opacity .3s, transform .35s var(--ease), background .25s, color .25s;
+    }
+
+    #top.show { opacity: 1; pointer-events: auto; transform: none; }
+    #top:hover { background: var(--lime); color: var(--bg); }
+    #top:hover svg { animation: nudge .6s var(--ease); }
+
+    @keyframes nudge { 50% { transform: translateY(-4px); } }
+
+    /* ---------- Scroll reveal ---------- */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .7s var(--ease), transform .7s var(--ease);
+      transition-delay: var(--d, 0s);
+    }
+
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* Hero entrance */
+    .rise { animation: rise .8s var(--ease) both; animation-delay: var(--d, 0s); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Print: plain black on white ---------- */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .bg, #progress, #top, .no-print, .chipbar, .toc-desktop, .ball-wrap { display: none !important; }
+      .shell { border: 0 !important; background: none !important; max-width: none !important; padding: 0 !important; backdrop-filter: none !important; }
+      .layout { display: block; margin-top: 1rem; }
+      .shell, .shell * {
+        color: #000 !important;
+        background: none !important;
+        box-shadow: none !important;
+        -webkit-text-fill-color: #000 !important;
+        animation: none !important;
+        transition: none !important;
+      }
+      .js .reveal { opacity: 1 !important; transform: none !important; }
+      .policy a { text-decoration: underline; }
+      .policy section { break-inside: avoid; border: 0; border-top: 1px solid #999; border-radius: 0; padding: 1rem 0; }
+      .policy h2 .n { border: 1px solid #000; }
+      .sum-card { border: 1px solid #999 !important; }
+      .table-wrap { overflow: visible; border-color: #999; }
+      .table-wrap th { border-bottom: 2px solid #000; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-white">
+
+  <div id="progress" aria-hidden="true"></div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+  </div>
+
+  <main class="shell">
+
+    <!-- HEADER -->
+    <header class="flex items-center justify-between rise">
+      <a href="/" class="logo text-xl sm:text-2xl font-extrabold" aria-label="DinkCam home">
+        DINK<span class="text-[#C6FF00]">CAM</span>
+      </a>
+
+      <span class="flex items-center gap-2 text-xs text-gray-400">
+        <i class="live-dot"></i>
+        Privacy
+      </span>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero mt-6 sm:mt-8">
+      <div>
+        <h1 class="grad-text text-4xl sm:text-5xl font-extrabold leading-tight rise" style="--d:.1s">
+          Privacy Policy
+        </h1>
+
+        <p class="mt-3 text-sm text-gray-400 rise" style="--d:.2s">
+          Effective and last updated: <time datetime="2026-12-18">December 18, 2026</time>
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-2 rise" style="--d:.28s">
+          <span class="chip"><i class="live-dot"></i> Philippine Data Privacy Act (RA 10173)</span>
+          <span class="chip">No ads</span>
+          <span class="chip">We never sell your data</span>
+        </div>
+
+        <p class="mt-5 max-w-3xl text-sm sm:text-[.95rem] leading-relaxed text-gray-300 rise" style="--d:.36s">
+          DinkCam records your pickleball games and sends you a link to watch and download them.
+          This page explains what information we collect to do that, how we use it, who can see it,
+          and the choices you have. We have tried to keep it short and in plain words.
+        </p>
+      </div>
+
+      <div class="ball-wrap rise" style="--d:.3s" aria-hidden="true">
+        <span class="ball-shadow"></span>
+        <svg class="ball" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="#C6FF00"/>
+          <g fill="#0B0D0F">
+            <circle cx="32" cy="14" r="3.2"/>
+            <circle cx="18" cy="25" r="3.2"/>
+            <circle cx="46" cy="25" r="3.2"/>
+            <circle cx="32" cy="32" r="3.2"/>
+            <circle cx="21" cy="44" r="3.2"/>
+            <circle cx="43" cy="44" r="3.2"/>
+            <circle cx="32" cy="52" r="3.2"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- QUICK SUMMARY -->
+    <h2 class="mt-8 text-sm font-extrabold uppercase tracking-[.14em] text-[#C6FF00] reveal">The short version</h2>
+
+    <div class="summary">
+      <div class="sum-card reveal" style="--d:.05s">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </span>
+        <p>We use your email only to send you your game video link.</p>
+      </div>
+
+      <div class="sum-card reveal" style="--d:.12s">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <p>We do not sell your information and we do not show ads.</p>
+      </div>
+
+      <div class="sum-card reveal" style="--d:.19s">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+        </span>
+        <p>Anyone who has your replay link can watch and download your video, so only share it with people you trust.</p>
+      </div>
+
+      <div class="sum-card reveal" style="--d:.26s">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
+        </span>
+        <p>You can ask us to delete your video and your email at any time at
+          <a href="mailto:dinkcam.admin@gmail.com">dinkcam.admin@gmail.com</a>.</p>
+      </div>
+    </div>
+
+    <!-- MOBILE / TABLET CHIP NAV -->
+    <nav class="chipbar no-print" id="chipbar" aria-label="Jump to section">
+      <a class="toc-link" href="#who"><span class="num">1</span>Who we are</a>
+      <a class="toc-link" href="#collect"><span class="num">2</span>What we collect</a>
+      <a class="toc-link" href="#use"><span class="num">3</span>How we use it</a>
+      <a class="toc-link" href="#court"><span class="num">4</span>At the court</a>
+      <a class="toc-link" href="#share"><span class="num">5</span>Sharing</a>
+      <a class="toc-link" href="#links"><span class="num">6</span>Replay link</a>
+      <a class="toc-link" href="#keep"><span class="num">7</span>Keeping it</a>
+      <a class="toc-link" href="#security"><span class="num">8</span>Security</a>
+      <a class="toc-link" href="#rights"><span class="num">9</span>Your rights</a>
+      <a class="toc-link" href="#kids"><span class="num">10</span>Children</a>
+      <a class="toc-link" href="#changes"><span class="num">11</span>Changes</a>
+      <a class="toc-link" href="#contact"><span class="num">12</span>Contact</a>
+    </nav>
+
+    <div class="layout">
+
+      <!-- DESKTOP SIDEBAR CONTENTS -->
+      <nav class="toc-desktop no-print" id="toc" aria-label="Contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a class="toc-link" href="#who"><span class="num">1</span>Who we are</a></li>
+          <li><a class="toc-link" href="#collect"><span class="num">2</span>What we collect</a></li>
+          <li><a class="toc-link" href="#use"><span class="num">3</span>How and why we use it</a></li>
+          <li><a class="toc-link" href="#court"><span class="num">4</span>Recording at the court</a></li>
+          <li><a class="toc-link" href="#share"><span class="num">5</span>Who we share it with</a></li>
+          <li><a class="toc-link" href="#links"><span class="num">6</span>Your replay link</a></li>
+          <li><a class="toc-link" href="#keep"><span class="num">7</span>How long we keep it</a></li>
+          <li><a class="toc-link" href="#security"><span class="num">8</span>Security</a></li>
+          <li><a class="toc-link" href="#rights"><span class="num">9</span>Your rights</a></li>
+          <li><a class="toc-link" href="#kids"><span class="num">10</span>Children</a></li>
+          <li><a class="toc-link" href="#changes"><span class="num">11</span>Changes to this policy</a></li>
+          <li><a class="toc-link" href="#contact"><span class="num">12</span>Contact us</a></li>
+        </ol>
+      </nav>
+
+      <div class="policy min-w-0">
+
+        <section id="who" class="reveal">
+          <h2><span class="n">1</span>Who we are</h2>
+          <p>
+            DinkCam is a court recording service developed and operated by <strong>DinkCam</strong>, based in Cebu City, Cebu, Philippines.
+            In this policy, "DinkCam", "we", "us" and "our" mean DinkCam and its service,
+            including the DinkCam app used on the court tablet and the replay page at dinkcam.live.
+          </p>
+          <p>
+            We handle personal information under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173)
+            and its rules. For questions about your information, contact us at
+            <a href="mailto:dinkcam.admin@gmail.com">dinkcam.admin@gmail.com</a>.
+          </p>
+        </section>
+
+        <section id="collect" class="reveal">
+          <h2><span class="n">2</span>What we collect</h2>
+
+          <div class="table-wrap" role="region" aria-label="Information we collect at a glance" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Information</th>
+                  <th scope="col">Why we need it</th>
+                  <th scope="col">Where it lives</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Email address (up to 4 per game)</td>
+                  <td data-label="Why we need it">To send you your replay link</td>
+                  <td data-label="Where it lives">Our cloud service (AWS)</td>
+                </tr>
+                <tr>
+                  <td>Game video and court sound</td>
+                  <td data-label="Why we need it">To give you your replay</td>
+                  <td data-label="Where it lives">Our cloud service (AWS)</td>
+                </tr>
+                <tr>
+                  <td>Highlight clips (if you tick the box)</td>
+                  <td data-label="Why we need it">To give you short 30 second clips</td>
+                  <td data-label="Where it lives">Our cloud service (AWS)</td>
+                </tr>
+                <tr>
+                  <td>Court staff account email and password</td>
+                  <td data-label="Why we need it">To let staff sign in to the app</td>
+                  <td data-label="Where it lives">Our sign in service (AWS)</td>
+                </tr>
+                <tr>
+                  <td>IP address, browser and device type</td>
+                  <td data-label="Why we need it">To keep the service secure and working</td>
+                  <td data-label="Where it lives">Hosting and cloud logs</td>
+                </tr>
+                <tr>
+                  <td>Camera login, PIN, fingerprint, stream keys</td>
+                  <td data-label="Why we need it">To run the camera and lock the app</td>
+                  <td data-label="Where it lives">Only on the court tablet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>When you ask for a replay</h3>
+          <ul>
+            <li><strong>Your email address.</strong> Up to 4 addresses can be entered for one game. We use it to send the replay link.</li>
+            <li><strong>Your game video and sound.</strong> The court camera records the game, including its microphone sound, and we add the court name, date and time on the picture.</li>
+            <li><strong>Highlight clips.</strong> If you tick the highlights box, we also cut your game into short 30 second clips.</li>
+            <li><strong>Scoreboard details.</strong> If the court streams a game live, the team names and player names typed into the scoreboard may appear on the video.</li>
+          </ul>
+
+          <h3>When court staff log in to the app</h3>
+          <ul>
+            <li>An account email and password, which are handled by our sign in service. We never see the password in plain text.</li>
+            <li>Details of which account recorded which video, so the video lands in the right place.</li>
+          </ul>
+
+          <h3>When you open a replay link</h3>
+          <ul>
+            <li>Basic technical information that every website receives, such as your IP address, device and browser type, and the time of the request. Our hosting and cloud services keep this in their logs for security and to keep the service running.</li>
+          </ul>
+
+          <h3>Kept only on the court tablet (never sent to us)</h3>
+          <ul>
+            <li>The camera's IP address, username and password, which are stored in encrypted form.</li>
+            <li>The 4 digit PIN, which is stored only as a scrambled value that cannot be turned back into the PIN.</li>
+            <li>Fingerprint login. Your fingerprint stays inside the tablet's own secure system. DinkCam never receives or stores your fingerprint.</li>
+            <li>Livestream keys, if the court enters them to go live.</li>
+          </ul>
+
+          <p>
+            We do not use advertising cookies, trackers or analytics on the replay page or on this page.
+          </p>
+        </section>
+
+        <section id="use" class="reveal">
+          <h2><span class="n">3</span>How and why we use it</h2>
+          <ul>
+            <li>To record your game and add the court name, date and time.</li>
+            <li>To store your video and highlights safely and email you the link to them.</li>
+            <li>To let you download the video to your phone or computer.</li>
+            <li>To keep the service secure, fix problems and prevent misuse.</li>
+            <li>To answer you when you contact us, including requests to delete a video.</li>
+          </ul>
+          <p>
+            <strong>Why we are allowed to.</strong> When you type your email into the app and tap start recording, you agree that we may use it, and your game video,
+            to deliver your replay. You can withdraw that agreement at any time by contacting us. We also have a legitimate interest in keeping
+            the service secure and working.
+          </p>
+          <p>
+            We do not sell your information, we do not use your email for advertising, and we do not use your videos for
+            anything other than delivering them to you. We will only send you other messages if you agree to them.
+          </p>
+        </section>
+
+        <section id="court" class="reveal">
+          <h2><span class="n">4</span>Recording at the court</h2>
+          <p>
+            DinkCam cameras record the play area and its sound while a recording is running.
+            Other people on or near the court may appear in a video, or be heard in it, even if they did not ask for a replay.
+          </p>
+          <p>
+            If you do not want to be recorded, please tell the court staff before play starts, or contact us so that we can help.
+            Court operators who use DinkCam are responsible for letting players know that recording takes place,
+            for example with a sign at the court.
+          </p>
+        </section>
+
+        <section id="share" class="reveal">
+          <h2><span class="n">5</span>Who we share it with</h2>
+          <p>We only share information with the services that help us run DinkCam:</p>
+          <ul>
+            <li><strong>Amazon Web Services (AWS).</strong> We use it to sign in court staff, store videos, send emails and create download links. AWS may process data in data centres outside the Philippines, and when it does we rely on its security commitments to protect your information.</li>
+            <li><strong>Google Fonts and the Tailwind CSS content delivery network.</strong> Our pages load their text style and design files from them, so your browser contacts them when a page opens.</li>
+            <li><strong>Facebook or YouTube, only if the court goes live.</strong> A livestream is sent to the platform the court chooses, and that platform's own privacy policy applies to it.</li>
+            <li><strong>The court where you played.</strong> The court operator may be able to see which videos were recorded on its camera.</li>
+            <li><strong>The authorities,</strong> only if the law requires it or to protect people's safety.</li>
+          </ul>
+          <p>
+            If you share your replay link, or post your video on social media, the people you share it with can see it.
+            That is your choice, and we cannot control it afterwards.
+          </p>
+        </section>
+
+        <section id="links" class="reveal">
+          <h2><span class="n">6</span>Your replay link</h2>
+          <p>
+            Your email contains a private link to your video. <strong>Anyone who has this link can watch and download your video.</strong>
+            Please do not post the link publicly if you want your video to stay private. If you shared it by mistake,
+            contact us and we will remove the video.
+          </p>
+          <p>
+            For your safety, each download starts from a fresh, short lived link that our service makes when you press download.
+            The replay link itself stays working until the video is deleted.
+          </p>
+        </section>
+
+        <section id="keep" class="reveal">
+          <h2><span class="n">7</span>How long we keep it</h2>
+          <p>
+            Your game video, highlights and the email address connected to them are kept so that your replay link keeps working.
+            We delete them when you ask us to, or when we remove old videos from our storage.
+            Short lived technical logs are kept by our cloud providers for a limited time.
+          </p>
+          <p>
+            Videos stay on the court tablet only until they have been uploaded and emailed, and then they are removed from it.
+          </p>
+        </section>
+
+        <section id="security" class="reveal">
+          <h2><span class="n">8</span>Security</h2>
+          <p>We take sensible steps to protect your information, including:</p>
+          <ul>
+            <li>Encrypted connections (HTTPS) when videos are uploaded, emailed and downloaded.</li>
+            <li>Sign in, a PIN and optional fingerprint lock on the court tablet, with waiting times after wrong PIN attempts.</li>
+            <li>Private storage for videos, with downloads only through links that our service creates.</li>
+            <li>Encrypted storage of the camera password on the tablet.</li>
+            <li>A sign in that ends when the same account is used on another device, and automatic log out after the app has been left alone for too long.</li>
+          </ul>
+          <p>
+            No system on the internet is perfectly safe, so we cannot promise absolute security.
+            If we learn of a breach that puts your rights at risk, we will act on it and notify the people affected and the
+            National Privacy Commission as the law requires.
+          </p>
+        </section>
+
+        <section id="rights" class="reveal">
+          <h2><span class="n">9</span>Your rights</h2>
+          <p>Under the Data Privacy Act, you have the right to:</p>
+          <ul>
+            <li>Be informed about how your information is used, which is what this page is for.</li>
+            <li>Ask for a copy of the personal information we hold about you.</li>
+            <li>Ask us to correct information that is wrong, for example a misspelled email.</li>
+            <li>Ask us to delete or block your information, including your video.</li>
+            <li>Object to how we use your information, or withdraw your consent at any time.</li>
+            <li>Be compensated if you suffered damage because your information was misused.</li>
+            <li>Make a complaint to the National Privacy Commission at <a href="https://privacy.gov.ph" target="_blank" rel="noopener noreferrer">privacy.gov.ph</a>.</li>
+          </ul>
+
+          <h3>How to ask us</h3>
+          <p>
+            Email <a href="mailto:dinkcam.admin@gmail.com?subject=Privacy%20request">dinkcam.admin@gmail.com</a> and tell us:
+          </p>
+          <ul>
+            <li>what you would like us to do (see, correct or delete),</li>
+            <li>the email address you used to request the replay, and</li>
+            <li>the date, time and court of your game, so that we can find your video.</li>
+          </ul>
+          <p>
+            We may ask you to prove it is really you before we act, so that nobody else can delete or see your video.
+            We will reply as soon as we can. Deleting a video also makes its replay link stop working.
+          </p>
+        </section>
+
+        <section id="kids" class="reveal">
+          <h2><span class="n">10</span>Children</h2>
+          <p>
+            Many young players enjoy pickleball. If you are under 18, please ask a parent or guardian before giving your email address
+            or before asking for a replay. We do not knowingly collect information from children for any purpose other than
+            sending their game video, and a parent or guardian can ask us at any time to delete a child's video or email.
+          </p>
+        </section>
+
+        <section id="changes" class="reveal">
+          <h2><span class="n">11</span>Changes to this policy</h2>
+          <p>
+            We may update this policy when DinkCam changes or the law changes. When we do, we will change the date at the top of this page.
+            If a change is important, we will do our best to tell you in a clearer way as well.
+          </p>
+        </section>
+
+        <section id="contact" class="reveal">
+          <h2><span class="n">12</span>Contact us</h2>
+          <p>
+            Questions about this policy, or a request to see, correct or delete your information:
+          </p>
+          <ul>
+            <li><strong>DinkCam</strong>, Cebu City, Cebu, Philippines</li>
+            <li>Email: <a href="mailto:dinkcam.admin@gmail.com">dinkcam.admin@gmail.com</a></li>
+            <li>Facebook: <a href="https://www.facebook.com/p/DinkCam-61597478361524/" target="_blank" rel="noopener noreferrer">DinkCam on Facebook</a></li>
+            <li>Instagram: <a href="https://www.instagram.com/dinkcamcebu/" target="_blank" rel="noopener noreferrer">@dinkcamcebu</a></li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-gray-400 reveal">
+      <p>&copy; 2026 DinkCam. All rights reserved. | Last updated December 18, 2026.</p>
+      <div class="btns no-print flex flex-wrap gap-2">
+        <button type="button" id="print" class="btn">Print or save as PDF</button>
+        <a href="/" class="btn solid">Back to DinkCam</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- BACK TO TOP -->
+  <a id="top" href="#" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="M6 11l6-6 6 6"></path>
+    </svg>
+  </a>
+
+  <script>
+    const toTop    = document.getElementById('top');
+    const progress = document.getElementById('progress');
+    const chipbar  = document.getElementById('chipbar');
+    const links    = document.querySelectorAll('.toc-link');
+    const sections = document.querySelectorAll('.policy section');
+
+    /* Reading progress bar and back to top button */
+    let ticking = false;
+
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      progress.style.transform = 'scaleX(' + pct + ')';
+      toTop.classList.toggle('show', window.scrollY > 600);
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+
+    window.addEventListener('resize', onScroll);
+    onScroll();
+
+    toTop.addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0 });
+    });
+
+    document.getElementById('print').addEventListener('click', () => window.print());
+
+    /* Reveal elements as they scroll into view */
+    const reveals = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+      reveals.forEach(el => io.observe(el));
+    } else {
+      reveals.forEach(el => el.classList.add('in'));
+    }
+
+    /* Highlight the section being read, in the sidebar and in the chip bar */
+    function setActive(id) {
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+
+      const chip = chipbar.querySelector('.toc-link.active');
+      if (chip && chipbar.offsetParent !== null) {
+        const target = chip.offsetLeft - (chipbar.clientWidth - chip.offsetWidth) / 2;
+        chipbar.scrollTo({ left: target, behavior: 'smooth' });
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const spy = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) setActive(en.target.id);
+        });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+
+      sections.forEach(s => spy.observe(s));
+    }
+  </script>
+
+</body>
+</html>
