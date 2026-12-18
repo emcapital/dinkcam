@@ -301,10 +301,22 @@
 
     const isRef = x => KEY_RE.test(x) || isUrl(x);
 
-    // Turns a key into a fresh 5-minute download link (old signed links pass straight through)
+    // Old signed links have expired. Take the S3 key out of the link's path so a
+    // fresh link can be made for it, the same as for new emails.
+    const keyFromUrl = x => {
+      try {
+        const key = decodeURIComponent(new URL(x).pathname.slice(1));
+        return KEY_RE.test(key) ? key : '';
+      } catch (_) {
+        return '';
+      }
+    };
+
+    // Turns a key (or an old signed link) into a fresh 5-minute download link
     async function sign(ref) {
-      if (isUrl(ref)) return ref;
-      const res = await fetch(API + '?key=' + encodeURIComponent(ref));
+      const key = isUrl(ref) ? keyFromUrl(ref) : ref;
+      if (!key) throw new Error('missing');
+      const res = await fetch(API + '?key=' + encodeURIComponent(key));
       if (!res.ok) throw new Error(res.status === 404 ? 'missing' : 'sign');
       return (await res.json()).url;
     }
